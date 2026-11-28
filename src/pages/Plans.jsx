@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
+import DateInput from "../components/DateInput";
 import { dueLabel, toISO } from "../lib/journal";
 import { useStore } from "../lib/store";
 
@@ -48,11 +49,10 @@ export default function Plans() {
             className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
           />
           <div className="flex gap-2">
-            <input
-              type="date"
+            <DateInput
               value={due}
-              onChange={(e) => setDue(e.target.value)}
-              className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+              onChange={setDue}
+              className="w-32 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
             />
             <select
               value={priority}
