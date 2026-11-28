@@ -21,12 +21,12 @@
 }
 
 .dark {
-  --app: #0c0a09;
-  --card: #1c1917;
-  --line: #292524;
-  --ink: #fafaf9;
-  --soft: #a8a29e;
-  --hover: #292524;
+  --app: #09090b;
+  --card: #18181b;
+  --line: #27272a;
+  --ink: #fafafa;
+  --soft: #a1a1aa;
+  --hover: #27272a;
 }
 
 body {

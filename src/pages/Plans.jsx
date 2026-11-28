@@ -4,7 +4,7 @@ import { dueLabel, toISO } from "../lib/journal";
 import { useStore } from "../lib/store";
 
 const PRIORITIES = {
-  baixa: { label: "Baixa", cls: "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300" },
+  baixa: { label: "Baixa", cls: "bg-hover text-soft" },
   media: { label: "Média", cls: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
   alta: { label: "Alta", cls: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300" },
 };
@@ -133,7 +133,7 @@ export default function Plans() {
                     step="5"
                     value={p.progress}
                     onChange={(e) => setPlanProgress(p.id, e.target.value)}
-                    className="w-24 accent-stone-700 dark:accent-stone-300"
+                    className="w-24 accent-ink"
                     title={`${p.progress}%`}
                   />
                   <span className="w-9 text-right text-[11px] text-soft">{p.progress}%</span>

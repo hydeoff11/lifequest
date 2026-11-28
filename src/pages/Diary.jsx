@@ -191,7 +191,7 @@ export default function Diary() {
                   <span>{Number(iso.slice(8))}</span>
                   <span className="mt-0.5 flex gap-0.5">
                     {mood && <span className={`h-1.5 w-1.5 rounded-full ${mood.dot}`} />}
-                    {hasText && <span className="h-1.5 w-1.5 rounded-full bg-stone-300 dark:bg-stone-600" />}
+                    {hasText && <span className="h-1.5 w-1.5 rounded-full bg-soft/60" />}
                   </span>
                 </button>
               );

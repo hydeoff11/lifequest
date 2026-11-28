@@ -123,7 +123,7 @@ export default function Habits() {
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-hover">
                   <div
-                    className={`h-full rounded-full transition-all ${goalMet ? "bg-emerald-500" : "bg-stone-400"}`}
+                    className={`h-full rounded-full transition-all ${goalMet ? "bg-emerald-500" : "bg-soft"}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
