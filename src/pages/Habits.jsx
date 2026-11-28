@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Flame, Pause, Play, Plus, Trash2 } from "lucide-react";
-import { currentStreak, shiftISO, toISO, weekOf } from "../lib/journal";
+import { currentStreak, toISO, weekOf } from "../lib/journal";
 import { useStore } from "../lib/store";
 
 export default function Habits() {
-  const { state, addHabit, toggleCheck, isChecked, toggleHabitActive, removeHabit } = useStore();
+  const { state, addHabit, setHabitGoal, toggleCheck, isChecked, toggleHabitActive, removeHabit } = useStore();
   const today = toISO();
   const week = weekOf(today);
+  const weekIsos = new Set(week.map((d) => d.iso));
   const [name, setName] = useState("");
+  const [goal, setGoal] = useState(5);
 
   const habitDates = (habitId) =>
     new Set(
@@ -16,34 +18,49 @@ export default function Habits() {
         .map((k) => k.split("|")[1])
     );
 
+  const weekCount = (habitId) =>
+    [...habitDates(habitId)].filter((d) => weekIsos.has(d)).length;
+
   const submit = (e) => {
     e.preventDefault();
     if (!name.trim()) return;
-    addHabit(name);
+    addHabit(name, goal);
     setName("");
   };
 
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-stone-900">Hábitos</h1>
-        <p className="text-sm text-stone-500">Acompanhe sua constância semana a semana.</p>
+        <h1 className="text-2xl font-semibold text-ink">Hábitos</h1>
+        <p className="text-sm text-soft">Acompanhe sua constância semana a semana.</p>
       </header>
 
-      <form onSubmit={submit} className="flex gap-2">
+      <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Novo hábito..."
-          className="flex-1 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-stone-400"
+          className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
         />
-        <button className="flex items-center gap-1 rounded-lg bg-stone-900 px-4 py-2 text-sm text-white">
-          <Plus size={15} /> Adicionar
-        </button>
+        <div className="flex gap-2">
+          <select
+            value={goal}
+            onChange={(e) => setGoal(Number(e.target.value))}
+            title="Meta de dias por semana"
+            className="rounded-lg border border-line bg-card px-2 py-2 text-sm text-ink outline-none"
+          >
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+              <option key={n} value={n}>{n}x/semana</option>
+            ))}
+          </select>
+          <button className="flex items-center gap-1 rounded-lg bg-ink px-4 py-2 text-sm text-app">
+            <Plus size={15} /> Adicionar
+          </button>
+        </div>
       </form>
 
       {state.habits.length === 0 && (
-        <p className="rounded-xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-400">
+        <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-soft">
           Nenhum hábito ainda. Crie o primeiro acima.
         </p>
       )}
@@ -52,35 +69,63 @@ export default function Habits() {
         {state.habits.map((h) => {
           const dates = habitDates(h.id);
           const streak = currentStreak(dates, today);
+          const doneThisWeek = weekCount(h.id);
+          const pct = Math.min(100, Math.round((doneThisWeek / h.goal) * 100));
+          const goalMet = doneThisWeek >= h.goal;
           return (
             <li
               key={h.id}
-              className={`rounded-xl border border-stone-200 bg-white p-4 ${h.active ? "" : "opacity-50"}`}
+              className={`rounded-xl border border-line bg-card p-4 ${h.active ? "" : "opacity-50"}`}
             >
               <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-stone-900">{h.name}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium text-ink">{h.name}</span>
                   {streak > 0 && (
-                    <span className="flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
+                    <span className="flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-950/50 dark:text-orange-300">
                       <Flame size={12} /> {streak}d
                     </span>
                   )}
+                  <select
+                    value={h.goal}
+                    onChange={(e) => setHabitGoal(h.id, e.target.value)}
+                    title="Meta de dias por semana"
+                    className="rounded-md border border-line bg-app px-1.5 py-0.5 text-[11px] text-soft outline-none"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                      <option key={n} value={n}>{n}x/sem</option>
+                    ))}
+                  </select>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => toggleHabitActive(h.id)}
                     title={h.active ? "Pausar" : "Retomar"}
-                    className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-600"
+                    className="rounded-lg p-1.5 text-soft hover:bg-hover hover:text-ink"
                   >
                     {h.active ? <Pause size={15} /> : <Play size={15} />}
                   </button>
                   <button
                     onClick={() => removeHabit(h.id)}
                     title="Remover"
-                    className="rounded-lg p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600"
+                    className="rounded-lg p-1.5 text-soft hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
                   >
                     <Trash2 size={15} />
                   </button>
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <div className="mb-1 flex items-center justify-between text-[11px]">
+                  <span className={goalMet ? "font-medium text-emerald-600" : "text-soft"}>
+                    {doneThisWeek}/{h.goal} dias esta semana
+                  </span>
+                  {goalMet && <span className="text-emerald-600">meta batida</span>}
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-hover">
+                  <div
+                    className={`h-full rounded-full transition-all ${goalMet ? "bg-emerald-500" : "bg-stone-400"}`}
+                    style={{ width: `${pct}%` }}
+                  />
                 </div>
               </div>
 
@@ -98,10 +143,10 @@ export default function Habits() {
                         checked
                           ? "bg-emerald-600 text-white"
                           : d.isToday
-                            ? "border border-stone-300 bg-white text-stone-700 hover:border-stone-400"
+                            ? "border border-line bg-card text-ink hover:border-soft"
                             : disabled
-                              ? "bg-stone-50 text-stone-300"
-                              : "bg-stone-100 text-stone-500 hover:bg-stone-200"
+                              ? "bg-app text-soft/50"
+                              : "bg-hover text-soft hover:bg-line"
                       }`}
                     >
                       <span className={d.isToday ? "font-semibold" : ""}>{d.label}</span>

@@ -1,41 +1,70 @@
-import { useState } from "react";
-import { BookOpen, CalendarDays, ListChecks, Target } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BookOpen, CalendarDays, Flag, ListChecks, Moon, Sun, Target } from "lucide-react";
 import { StoreProvider } from "./lib/store";
 import Today from "./pages/Today";
 import Habits from "./pages/Habits";
 import Diary from "./pages/Diary";
 import Plans from "./pages/Plans";
+import Goals from "./pages/Goals";
 
 const TABS = [
   { id: "hoje", label: "Hoje", icon: CalendarDays, component: Today },
   { id: "habitos", label: "Hábitos", icon: ListChecks, component: Habits },
   { id: "diario", label: "Diário", icon: BookOpen, component: Diary },
   { id: "planos", label: "Planos", icon: Target, component: Plans },
+  { id: "objetivos", label: "Objetivos", icon: Flag, component: Goals },
 ];
+
+const THEME_KEY = "lifequest:theme";
+
+function useTheme() {
+  const [dark, setDark] = useState(() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved) return saved === "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+  }, [dark]);
+
+  return [dark, () => setDark((d) => !d)];
+}
 
 export default function App() {
   const [tab, setTab] = useState("hoje");
+  const [dark, toggleTheme] = useTheme();
   const Page = TABS.find((t) => t.id === tab).component;
 
   return (
     <StoreProvider>
       <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 pb-24">
         <header className="flex items-center justify-between py-5">
-          <h1 className="text-xl font-bold tracking-tight text-stone-900">LifeQuest</h1>
-          <nav className="flex gap-1 rounded-full border border-stone-200 bg-white p-1">
-            {TABS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition ${
-                  tab === id ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100"
-                }`}
-              >
-                <Icon size={14} />
-                <span className="hidden sm:inline">{label}</span>
-              </button>
-            ))}
-          </nav>
+          <h1 className="text-xl font-bold tracking-tight text-ink">LifeQuest</h1>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              title={dark ? "Tema claro" : "Tema escuro"}
+              className="rounded-full border border-line bg-card p-2 text-soft transition hover:text-ink"
+            >
+              {dark ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+            <nav className="flex gap-1 overflow-x-auto rounded-full border border-line bg-card p-1">
+              {TABS.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  onClick={() => setTab(id)}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition ${
+                    tab === id ? "bg-ink text-app" : "text-soft hover:bg-hover hover:text-ink"
+                  }`}
+                >
+                  <Icon size={14} />
+                  <span className="hidden sm:inline">{label}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
         </header>
         <main className="flex-1">
           <Page />

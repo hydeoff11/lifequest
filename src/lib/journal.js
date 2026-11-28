@@ -1,3 +1,5 @@
+import { MOOD_SCORE } from "./moods";
+
 export const WEEKDAY_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 export function toISO(date = new Date()) {
@@ -64,4 +66,35 @@ export function currentStreak(dateSet, today = toISO()) {
     cursor = shiftISO(cursor, -1);
   }
   return count;
+}
+
+export function monthKey(iso) {
+  return iso.slice(0, 7); // "YYYY-MM"
+}
+
+export function daysInMonth(key) {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(y, m, 0).getDate();
+}
+
+export function shiftMonth(key, delta) {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export function monthLabel(key) {
+  const [y, m] = key.split("-").map(Number);
+  const text = new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// Humor médio de um mês (1–5). Retorna null se não houver registros.
+export function averageMood(entries, key) {
+  const scores = entries
+    .filter((e) => e.mood && monthKey(e.date) === key)
+    .map((e) => e.mood);
+  if (!scores.length) return null;
+  const sum = scores.reduce((acc, id) => acc + (MOOD_SCORE[id] || 0), 0);
+  return sum / scores.length;
 }
