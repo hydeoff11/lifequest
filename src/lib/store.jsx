@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { isSupabaseEnabled, supabase } from "./supabase";
 
 const STORAGE_KEY = "lifequest:v1";
 
@@ -21,12 +22,11 @@ const EMPTY = {
   goals: [],         // { id, title, period, target, done, targetValue, unit, deadline, currentValue }
 };
 
-function load() {
+function loadLocal() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY;
     const data = { ...EMPTY, ...JSON.parse(raw) };
-    // migra dados antigos: garante campos novos
     data.habits = data.habits.map((h) => ({ goal: 7, category: "outro", ...h }));
     data.plans = data.plans.map((p) => ({
       priority: "media", progress: 0, subtasks: [], goalId: null, ...p,
@@ -40,20 +40,166 @@ function load() {
   }
 }
 
+// ---- Supabase sync helpers ----
+
+async function fetchRemote(uid) {
+  const [habits, checks, entries, plans, goals] = await Promise.all([
+    supabase.from("habits").select("*").eq("user_id", uid),
+    supabase.from("habit_checks").select("*").eq("user_id", uid),
+    supabase.from("entries").select("*").eq("user_id", uid),
+    supabase.from("plans").select("*").eq("user_id", uid),
+    supabase.from("goals").select("*").eq("user_id", uid),
+  ]);
+  for (const r of [habits, checks, entries, plans, goals]) {
+    if (r.error) throw r.error;
+  }
+  const checkMap = {};
+  for (const c of checks.data) checkMap[`${c.habit_id}|${c.date}`] = true;
+  return {
+    habits: habits.data.map((h) => ({
+      id: h.id, name: h.name, active: h.active, order: h.order, goal: h.goal, category: h.category,
+    })),
+    checks: checkMap,
+    entries: entries.data.map((e) => ({ id: e.id, date: e.date, mood: e.mood, did: e.did, note: e.note })),
+    plans: plans.data.map((p) => ({
+      id: p.id, title: p.title, due: p.due, done: p.done, note: p.note,
+      priority: p.priority, progress: p.progress, subtasks: p.subtasks || [], goalId: p.goal_id,
+    })),
+    goals: goals.data.map((g) => ({
+      id: g.id, title: g.title, period: g.period, target: g.target, done: g.done,
+      targetValue: g.target_value, unit: g.unit, deadline: g.deadline, currentValue: g.current_value,
+    })),
+  };
+}
+
+async function syncRemote(uid, s) {
+  // Estratégia delete+insert por usuário: simples e consistente para o volume do app.
+  const jobs = [
+    ["habits", s.habits.map((h) => ({ id: h.id, user_id: uid, name: h.name, active: h.active, order: h.order, goal: h.goal, category: h.category }))],
+    ["habit_checks", Object.keys(s.checks).map((k) => {
+      const [habit_id, date] = k.split("|");
+      return { habit_id, date, user_id: uid };
+    })],
+    ["entries", s.entries.map((e) => ({ id: e.id, user_id: uid, date: e.date, mood: e.mood, did: e.did, note: e.note }))],
+    ["plans", s.plans.map((p) => ({
+      id: p.id, user_id: uid, title: p.title, due: p.due, done: p.done, note: p.note,
+      priority: p.priority, progress: p.progress, subtasks: p.subtasks, goal_id: p.goalId,
+    }))],
+    ["goals", s.goals.map((g) => ({
+      id: g.id, user_id: uid, title: g.title, period: g.period, target: g.target, done: g.done,
+      target_value: g.targetValue, unit: g.unit, deadline: g.deadline, current_value: g.currentValue,
+    }))],
+  ];
+  for (const [table, rows] of jobs) {
+    const del = await supabase.from(table).delete().eq("user_id", uid);
+    if (del.error) throw del.error;
+    if (rows.length) {
+      const ins = await supabase.from(table).insert(rows);
+      if (ins.error) throw ins.error;
+    }
+  }
+}
+
 const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
-  const [state, setState] = useState(load);
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(!isSupabaseEnabled);
+  const [state, setState] = useState(loadLocal);
+  const userRef = useRef(user);
+  const pushTimer = useRef(null);
+  const hydrated = useRef(false);
 
+  userRef.current = user;
+
+  // Auth: sessão + listener
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state]);
+    if (!isSupabaseEnabled) return;
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+      setAuthReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  // Quando o usuário muda: carrega dados remotos (ou reseta se deslogou)
+  useEffect(() => {
+    if (!isSupabaseEnabled || !authReady) return;
+    hydrated.current = false;
+    if (!user) {
+      setState(loadLocal());
+      return;
+    }
+    let cancelled = false;
+    fetchRemote(user.id)
+      .then((remote) => {
+        if (cancelled) return;
+        const remoteEmpty =
+          !remote.habits.length && !remote.entries.length && !remote.plans.length && !remote.goals.length && !Object.keys(remote.checks).length;
+        const local = loadLocal();
+        const localHasData =
+          local.habits.length || local.entries.length || local.plans.length || local.goals.length || Object.keys(local.checks).length;
+        // primeira vez no Supabase: importa o que estava local
+        setState(remoteEmpty && localHasData ? local : remote);
+        hydrated.current = true;
+        if (remoteEmpty && localHasData) schedulePush(local);
+      })
+      .catch(() => {
+        if (!cancelled) setState(loadLocal());
+        hydrated.current = true;
+      });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, authReady]);
+
+  // Persiste local sempre; agenda push pro Supabase quando logado
+  const schedulePush = (s) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    if (!isSupabaseEnabled || !userRef.current || !hydrated.current) return;
+    clearTimeout(pushTimer.current);
+    pushTimer.current = setTimeout(() => {
+      syncRemote(userRef.current.id, s).catch(() => {});
+    }, 800);
+  };
+
+  const update = (fn) => {
+    setState((s) => {
+      const next = fn(s);
+      schedulePush(next);
+      return next;
+    });
+  };
 
   const api = useMemo(() => ({
     state,
+    user,
+    authReady,
+    supabaseEnabled: isSupabaseEnabled,
+    isRemote: isSupabaseEnabled && !!user,
+
+    async login(email, password) {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    },
+
+    async signup(email, password) {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+    },
+
+    async logout() {
+      await supabase.auth.signOut();
+    },
 
     addHabit(name, goal = 7, category = "outro") {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         habits: [
           ...s.habits,
@@ -70,7 +216,7 @@ export function StoreProvider({ children }) {
     },
 
     setHabitGoal(id, goal) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         habits: s.habits.map((h) =>
           h.id === id ? { ...h, goal: Math.min(7, Math.max(1, Number(goal) || 1)) } : h
@@ -79,7 +225,7 @@ export function StoreProvider({ children }) {
     },
 
     setHabitCategory(id, category) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         habits: s.habits.map((h) =>
           h.id === id && HABIT_CATEGORIES.some((c) => c.id === category) ? { ...h, category } : h
@@ -88,14 +234,14 @@ export function StoreProvider({ children }) {
     },
 
     toggleHabitActive(id) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         habits: s.habits.map((h) => (h.id === id ? { ...h, active: !h.active } : h)),
       }));
     },
 
     removeHabit(id) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         habits: s.habits.filter((h) => h.id !== id),
         checks: Object.fromEntries(
@@ -105,7 +251,7 @@ export function StoreProvider({ children }) {
     },
 
     toggleCheck(habitId, date) {
-      setState((s) => {
+      update((s) => {
         const key = `${habitId}|${date}`;
         const checks = { ...s.checks };
         if (checks[key]) delete checks[key];
@@ -119,7 +265,7 @@ export function StoreProvider({ children }) {
     },
 
     upsertEntry(date, patch) {
-      setState((s) => {
+      update((s) => {
         const idx = s.entries.findIndex((e) => e.date === date);
         const entry = {
           id: idx >= 0 ? s.entries[idx].id : crypto.randomUUID(),
@@ -140,7 +286,7 @@ export function StoreProvider({ children }) {
     },
 
     addPlan(title, due, note = "", priority = "media") {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         plans: [
           ...s.plans,
@@ -160,7 +306,7 @@ export function StoreProvider({ children }) {
     },
 
     setPlanPriority(id, priority) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         plans: s.plans.map((p) =>
           p.id === id && ["baixa", "media", "alta"].includes(priority)
@@ -171,7 +317,7 @@ export function StoreProvider({ children }) {
     },
 
     setPlanProgress(id, progress) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         plans: s.plans.map((p) =>
           p.id === id ? { ...p, progress: Math.min(100, Math.max(0, Number(progress) || 0)) } : p
@@ -180,16 +326,14 @@ export function StoreProvider({ children }) {
     },
 
     setPlanGoal(id, goalId) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
-        plans: s.plans.map((p) =>
-          p.id === id ? { ...p, goalId: goalId || null } : p
-        ),
+        plans: s.plans.map((p) => (p.id === id ? { ...p, goalId: goalId || null } : p)),
       }));
     },
 
     addSubtask(planId, title) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         plans: s.plans.map((p) =>
           p.id === planId && title.trim()
@@ -200,34 +344,27 @@ export function StoreProvider({ children }) {
     },
 
     toggleSubtask(planId, subId) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         plans: s.plans.map((p) =>
           p.id === planId
-            ? {
-                ...p,
-                subtasks: p.subtasks.map((st) =>
-                  st.id === subId ? { ...st, done: !st.done } : st
-                ),
-              }
+            ? { ...p, subtasks: p.subtasks.map((st) => (st.id === subId ? { ...st, done: !st.done } : st)) }
             : p
         ),
       }));
     },
 
     removeSubtask(planId, subId) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         plans: s.plans.map((p) =>
-          p.id === planId
-            ? { ...p, subtasks: p.subtasks.filter((st) => st.id !== subId) }
-            : p
+          p.id === planId ? { ...p, subtasks: p.subtasks.filter((st) => st.id !== subId) } : p
         ),
       }));
     },
 
     togglePlan(id) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         plans: s.plans.map((p) =>
           p.id === id ? { ...p, done: !p.done, progress: !p.done ? 100 : p.progress } : p
@@ -236,11 +373,11 @@ export function StoreProvider({ children }) {
     },
 
     removePlan(id) {
-      setState((s) => ({ ...s, plans: s.plans.filter((p) => p.id !== id) }));
+      update((s) => ({ ...s, plans: s.plans.filter((p) => p.id !== id) }));
     },
 
     addGoal(title, period, target, extra = {}) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         goals: [
           ...s.goals,
@@ -260,25 +397,25 @@ export function StoreProvider({ children }) {
     },
 
     toggleGoal(id) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         goals: s.goals.map((g) => (g.id === id ? { ...g, done: !g.done } : g)),
       }));
     },
 
     removeGoal(id) {
-      setState((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) }));
+      update((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) }));
     },
 
     setGoalProgress(id, currentValue) {
-      setState((s) => ({
+      update((s) => ({
         ...s,
         goals: s.goals.map((g) =>
           g.id === id ? { ...g, currentValue: Math.max(0, Number(currentValue) || 0) } : g
         ),
       }));
     },
-  }), [state]);
+  }), [state, user, authReady]);
 
   return <StoreContext.Provider value={api}>{children}</StoreContext.Provider>;
 }
