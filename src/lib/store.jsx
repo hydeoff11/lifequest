@@ -147,7 +147,8 @@ export function StoreProvider({ children }) {
         hydrated.current = true;
         if (remoteEmpty && localHasData) schedulePush(local);
       })
-      .catch(() => {
+      .catch((err) => {
+        console.error("[lifequest] fetchRemote falhou:", err);
         if (!cancelled) setState(loadLocal());
         hydrated.current = true;
       });
@@ -161,7 +162,9 @@ export function StoreProvider({ children }) {
     if (!isSupabaseEnabled || !userRef.current || !hydrated.current) return;
     clearTimeout(pushTimer.current);
     pushTimer.current = setTimeout(() => {
-      syncRemote(userRef.current.id, s).catch(() => {});
+      syncRemote(userRef.current.id, s).catch((err) => {
+        console.error("[lifequest] syncRemote falhou:", err);
+      });
     }, 800);
   };
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useStore } from "../lib/store";
 
 export default function Auth() {
@@ -9,6 +10,7 @@ export default function Auth() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [showPass, setShowPass] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -47,15 +49,25 @@ export default function Auth() {
             placeholder="Email"
             className="w-full rounded-lg border border-line bg-app px-3 py-2.5 text-sm text-ink outline-none focus:border-soft"
           />
-          <input
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Senha (mín. 6 caracteres)"
-            className="w-full rounded-lg border border-line bg-app px-3 py-2.5 text-sm text-ink outline-none focus:border-soft"
-          />
+          <div className="relative">
+            <input
+              type={showPass ? "text" : "password"}
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Senha (mín. 6 caracteres)"
+              className="w-full rounded-lg border border-line bg-app px-3 py-2.5 pr-10 text-sm text-ink outline-none focus:border-soft"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPass((v) => !v)}
+              title={showPass ? "Esconder senha" : "Mostrar senha"}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-soft hover:text-ink"
+            >
+              {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
 
           {error && <p className="text-xs text-red-600">{error}</p>}
           {notice && <p className="text-xs text-emerald-600">{notice}</p>}

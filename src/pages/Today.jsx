@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Check, Flame, NotebookPen, Plus, Target } from "lucide-react";
+import { Check, Flame, NotebookPen, Plus, Target, Trash2 } from "lucide-react";
 import { formatLong, monthKey, toISO } from "../lib/journal";
 import { MOODS, moodById } from "../lib/moods";
 import { quoteOfTheDay } from "../lib/quotes";
 import { useStore } from "../lib/store";
 
 export default function Today() {
-  const { state, toggleCheck, isChecked, upsertEntry, entryFor, addHabit, toggleGoal } = useStore();
+  const { state, toggleCheck, isChecked, upsertEntry, entryFor, addHabit, removeHabit, toggleGoal } = useStore();
   const today = toISO();
   const entry = entryFor(today);
   const [habitName, setHabitName] = useState("");
@@ -127,10 +127,10 @@ export default function Today() {
           {activeHabits.map((h) => {
             const checked = isChecked(h.id, today);
             return (
-              <li key={h.id}>
+              <li key={h.id} className="flex items-center gap-1">
                 <button
                   onClick={() => toggleCheck(h.id, today)}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${
+                  className={`flex flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${
                     checked ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" : "hover:bg-hover"
                   }`}
                 >
@@ -142,6 +142,13 @@ export default function Today() {
                     {checked && <Check size={13} />}
                   </span>
                   <span className={checked ? "text-soft line-through" : "text-ink"}>{h.name}</span>
+                </button>
+                <button
+                  onClick={() => removeHabit(h.id)}
+                  title="Remover hábito"
+                  className="shrink-0 rounded-lg p-1.5 text-soft/60 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                >
+                  <Trash2 size={14} />
                 </button>
               </li>
             );

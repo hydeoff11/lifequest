@@ -56,6 +56,10 @@ create table if not exists goals (
   current_value numeric not null default 0
 );
 
+-- Permissões de tabela pro role authenticated (obrigatório além do RLS)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
 -- RLS: liga e cria políticas por usuário para cada tabela
 alter table habits enable row level security;
 alter table habit_checks enable row level security;
