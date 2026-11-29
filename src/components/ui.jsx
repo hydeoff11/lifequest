@@ -80,7 +80,7 @@ export function CheckBox({ checked, size = "md" }) {
 
 export function MoodPicker({ moods, value, onChange, compact = false }) {
   return (
-    <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Humor">
+    <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none sm:flex-wrap sm:overflow-visible sm:pb-0" role="radiogroup" aria-label="Humor">
       {moods.map((m) => {
         const selected = value === m.id;
         return (
@@ -90,7 +90,7 @@ export function MoodPicker({ moods, value, onChange, compact = false }) {
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(selected ? null : m.id)}
-            className={`flex flex-col items-center gap-2 rounded-2xl border text-xs font-medium transition-all duration-200 ${
+            className={`flex shrink-0 flex-col items-center gap-2 rounded-2xl border text-xs font-medium transition-all duration-200 ${
               compact ? "min-w-16 px-3 py-3" : "min-w-[4.5rem] px-4 py-4"
             } ${
               selected

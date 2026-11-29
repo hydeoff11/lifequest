@@ -132,3 +132,13 @@ button {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--soft);
 }
+
+/* Hide scrollbar for horizontal scroll */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
