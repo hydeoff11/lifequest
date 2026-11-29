@@ -109,34 +109,36 @@ export default function Today() {
         if (!h && !rating) return null;
         return (
           <Card icon={Moon} title="Sono" subtitle="Última noite">
-            <div className="flex items-center gap-5">
-              {h && (
-                <div className="text-center">
-                  <p className="font-journal text-3xl font-semibold text-ink">{h}h</p>
-                  <p className="text-xs text-soft">dormidas</p>
-                </div>
-              )}
-              {rating && (
-                <div className="flex flex-col items-center gap-1">
-                  <div className="flex gap-0.5">
-                    {[1, 2, 3, 4, 5].map((q) => (
-                      <Star
-                        key={q}
-                        size={16}
-                        fill={rating.score >= q ? rating.color : "none"}
-                        color={rating.score >= q ? rating.color : "var(--line)"}
-                        strokeWidth={1.5}
-                      />
-                    ))}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-5">
+                {h && (
+                  <div className="text-center">
+                    <p className="font-journal text-3xl font-semibold leading-none text-ink">{h}h</p>
+                    <p className="mt-1 text-xs text-soft">dormidas</p>
                   </div>
-                  <span className="text-xs font-medium" style={{ color: rating.color }}>{rating.label}</span>
-                </div>
-              )}
-              <p className="ml-auto text-xs text-soft/70 text-right">
-                {entry?.sleepStart && entry?.sleepEnd && (
-                  <>{entry.sleepStart} → {entry.sleepEnd}</>
                 )}
-                <br />edite no Diário
+                {rating && (
+                  <div className="flex flex-col items-center gap-1.5">
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((q) => (
+                        <Star
+                          key={q}
+                          size={18}
+                          fill={rating.score >= q ? rating.color : "none"}
+                          color={rating.score >= q ? rating.color : "var(--line)"}
+                          strokeWidth={1.5}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs font-semibold" style={{ color: rating.color }}>{rating.label}</span>
+                  </div>
+                )}
+              </div>
+              <p className="shrink-0 text-right text-xs leading-relaxed text-soft/70">
+                {entry?.sleepStart && entry?.sleepEnd && (
+                  <>{entry.sleepStart} → {entry.sleepEnd}<br />
+                )}
+                edite no Diário
               </p>
             </div>
           </Card>
