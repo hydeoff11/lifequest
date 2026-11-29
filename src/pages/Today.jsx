@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { BookHeart, CircleCheck, Heart, ListTodo, Plus, Target, Trash2 } from "lucide-react";
+import { BookHeart, CircleCheck, Heart, ListTodo, Moon, Plus, Target, Trash2 } from "lucide-react";
 import { Card, CheckBox, EmptyState, MoodPicker, PageHeader, inputCls, primaryBtn } from "../components/ui";
 import { dueLabel, fromISO, monthKey, toISO } from "../lib/journal";
 import { MOODS } from "../lib/moods";
 import { quoteOfTheDay } from "../lib/quotes";
+import { sleepHours, sleepRating } from "../lib/sleep";
 import { useStore } from "../lib/store";
 
 function greeting() {
@@ -100,6 +101,39 @@ export default function Today() {
         />
         <p className="mt-2 text-right text-xs text-soft/70">Salvo automaticamente</p>
       </Card>
+
+      {/* Sleep summary — read-only, edit in Diary */}
+      {(() => {
+        const h = sleepHours(entry?.sleepStart, entry?.sleepEnd);
+        const rating = sleepRating(h, entry?.sleepQuality);
+        if (!h && !rating) return null;
+        return (
+          <Card icon={Moon} title="Sono" subtitle="Última noite">
+            <div className="flex items-center gap-5">
+              {h && (
+                <div className="text-center">
+                  <p className="font-journal text-3xl font-semibold text-ink">{h}h</p>
+                  <p className="text-xs text-soft">dormidas</p>
+                </div>
+              )}
+              {rating && (
+                <div
+                  className="rounded-2xl px-4 py-3 text-sm font-semibold"
+                  style={{ backgroundColor: `${rating.color}22`, color: rating.color }}
+                >
+                  {rating.label}
+                </div>
+              )}
+              <p className="ml-auto text-xs text-soft/70 text-right">
+                {entry?.sleepStart && entry?.sleepEnd && (
+                  <>{entry.sleepStart} → {entry.sleepEnd}</>
+                )}
+                <br />edite no Diário
+              </p>
+            </div>
+          </Card>
+        );
+      })()}
 
       {goals.length > 0 && (
         <Card icon={Target} title="Objetivos" subtitle={`${goals.filter((g) => g.done).length} de ${goals.length} alcançados`}>
