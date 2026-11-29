@@ -50,7 +50,7 @@ export default function Goals() {
           <button
             onClick={() => toggleGoal(g.id)}
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-xl border-2 transition-all duration-200 ${
-              g.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
+              g.done ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
             }`}
           >
             {g.done && <Check size={14} />}
@@ -128,7 +128,7 @@ export default function Goals() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight text-ink">Objetivos</h1>
+        <h1 className="font-journal text-4xl font-semibold tracking-tight text-ink">Objetivos</h1>
         <p className="text-base text-soft">Metas do dia e do mês — com dicas personalizadas.</p>
       </header>
 
@@ -138,7 +138,7 @@ export default function Goals() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Novo objetivo..."
-            className="flex-1 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+            className="flex-1 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
           />
           <select
             value={period}
@@ -158,18 +158,18 @@ export default function Goals() {
             onChange={(e) => setTargetValue(e.target.value.replace(/\D/g, ""))}
             placeholder="Meta numérica (ex: 1000)"
             inputMode="numeric"
-            className="w-48 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+            className="w-48 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
           />
           <input
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
             placeholder="Unidade (R$, km, vezes...)"
-            className="w-52 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+            className="w-52 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
           />
           <DateInput
             value={deadline}
             onChange={setDeadline}
-            className="w-40 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+            className="w-40 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
           />
           <span className="self-center text-xs text-soft">opcional — pra metas mensuráveis</span>
         </div>

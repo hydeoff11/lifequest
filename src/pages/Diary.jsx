@@ -78,7 +78,7 @@ export default function Diary() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight text-ink">Diário</h1>
+        <h1 className="font-journal text-4xl font-semibold tracking-tight text-ink">Diário</h1>
         <p className="text-base text-soft">Seu histórico dia a dia.</p>
       </header>
 
@@ -108,7 +108,7 @@ export default function Diary() {
               onClick={() => upsertEntry(selected, { mood: entry?.mood === id ? null : id })}
               className={`flex items-center gap-2.5 rounded-full border-2 px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
                 entry?.mood === id
-                  ? "border-accent bg-accent-soft text-accent shadow-sm"
+                  ? "bg-accent bg-accent-soft text-accent shadow-sm"
                   : "border-line bg-card text-ink hover:border-soft hover:bg-hover"
               }`}
             >
@@ -129,14 +129,14 @@ export default function Diary() {
             onChange={setField("did")}
             rows={5}
             placeholder="O que eu fiz neste dia..."
-            className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200 resize-none"
+            className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200 resize-none"
           />
           <textarea
             value={entry?.note || ""}
             onChange={setField("note")}
             rows={4}
             placeholder="Anotação..."
-            className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200 resize-none"
+            className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200 resize-none"
           />
         </div>
       </section>
@@ -181,9 +181,9 @@ export default function Diary() {
                   onClick={() => setSelected(iso)}
                   className={`relative flex h-12 flex-col items-center justify-center rounded-2xl border-2 text-xs transition-all duration-200 ${
                     isSel
-                      ? "border-accent bg-accent-soft text-accent shadow-sm"
+                      ? "bg-accent bg-accent-soft text-accent shadow-sm"
                       : isTodayCell
-                        ? "border-accent/40 text-ink hover:bg-hover"
+                        ? "bg-accent/40 text-ink hover:bg-hover"
                         : "border-transparent text-ink hover:bg-hover"
                   }`}
                   title={formatLong(iso)}

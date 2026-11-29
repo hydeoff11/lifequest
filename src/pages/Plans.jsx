@@ -56,7 +56,7 @@ export default function Plans() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight text-ink">Planos</h1>
+        <h1 className="font-journal text-4xl font-semibold tracking-tight text-ink">Planos</h1>
         <p className="text-base text-soft">Objetivos e compromissos com prazo, prioridade e subtarefas.</p>
       </header>
 
@@ -66,13 +66,13 @@ export default function Plans() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ex: terminar projeto X, viajar..."
-            className="flex-1 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+            className="flex-1 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
           />
           <div className="flex gap-3">
             <DateInput
               value={due}
               onChange={setDue}
-              className="w-40 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+              className="w-40 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
             />
             <select
               value={priority}
@@ -110,7 +110,7 @@ export default function Plans() {
                 <button
                   onClick={() => togglePlan(p.id)}
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-xl border-2 transition-all duration-200 ${
-                    p.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
+                    p.done ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
                   }`}
                   title={p.done ? "Reabrir" : "Concluir"}
                 >
@@ -209,7 +209,7 @@ export default function Plans() {
                           <button
                             onClick={() => toggleSubtask(p.id, st.id)}
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-lg border-2 transition-all duration-200 ${
-                              st.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
+                              st.done ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
                             }`}
                           >
                             {st.done && <Check size={12} />}
@@ -233,7 +233,7 @@ export default function Plans() {
                       value={openId === p.id ? subText : ""}
                       onChange={(e) => setSubText(e.target.value)}
                       placeholder="Adicionar subtarefa..."
-                      className="flex-1 rounded-xl border-2 border-line bg-app px-3 py-2 text-xs text-ink outline-none focus:border-accent transition-colors duration-200"
+                      className="flex-1 rounded-xl border-2 border-line bg-app px-3 py-2 text-xs text-ink outline-none focus:bg-accent transition-colors duration-200"
                     />
                     <button className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent/90 transition-colors duration-200">
                       <Plus size={14} />

@@ -33,7 +33,7 @@ export default function Habits() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight text-ink">Hábitos</h1>
+        <h1 className="font-journal text-4xl font-semibold tracking-tight text-ink">Hábitos</h1>
         <p className="text-base text-soft">Acompanhe sua constância semana a semana.</p>
       </header>
 
@@ -42,7 +42,7 @@ export default function Habits() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Novo hábito..."
-          className="flex-1 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+          className="flex-1 rounded-2xl border-2 border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
         />
         <div className="flex gap-3">
           <select
@@ -138,14 +138,14 @@ export default function Habits() {
 
               <div className="mb-5">
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <span className={goalMet ? "font-semibold text-emerald-600" : "text-soft"}>
+                  <span className={goalMet ? "font-semibold text-sage-400" : "text-soft"}>
                     {doneThisWeek}/{h.goal} dias esta semana
                   </span>
-                  {goalMet && <span className="font-semibold text-emerald-600">meta batida</span>}
+                  {goalMet && <span className="font-semibold text-sage-400">meta batida</span>}
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-hover">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${goalMet ? "bg-emerald-500" : "bg-accent"}`}
+                    className={`h-full rounded-full transition-all duration-300 ${goalMet ? "bg-sage-500" : "bg-accent"}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -163,9 +163,9 @@ export default function Habits() {
                       title={d.iso}
                       className={`flex h-12 flex-1 flex-col items-center justify-center rounded-2xl text-[10px] transition-all duration-200 ${
                         checked
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-sage-500 text-white shadow-sm"
                           : d.isToday
-                            ? "border-2 border-line bg-card text-ink hover:border-accent"
+                            ? "border-2 border-line bg-card text-ink hover:bg-accent"
                             : disabled
                               ? "bg-app text-soft/50"
                               : "bg-hover text-soft hover:bg-line"

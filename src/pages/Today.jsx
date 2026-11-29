@@ -34,7 +34,7 @@ export default function Today() {
       <header className="space-y-5">
         <div>
           <p className="text-sm font-medium text-soft">{formatLong(today)}</p>
-          <h1 className="mt-2 text-4xl font-bold tracking-tight text-ink">Hoje</h1>
+          <h1 className="mt-2 font-journal text-4xl font-semibold tracking-tight text-ink">Hoje</h1>
         </div>
         <div className="rounded-3xl border border-line bg-card px-6 py-5 shadow-sm">
           <p className="text-base italic text-soft leading-relaxed">“{quoteOfTheDay()}”</p>
@@ -50,7 +50,7 @@ export default function Today() {
               onClick={() => upsertEntry(today, { mood: entry?.mood === id ? null : id })}
               className={`flex items-center gap-2.5 rounded-full border-2 px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
                 entry?.mood === id
-                  ? "border-accent bg-accent-soft text-accent shadow-sm"
+                  ? "bg-accent bg-accent-soft text-accent shadow-sm"
                   : "border-line bg-card text-ink hover:border-soft hover:bg-hover"
               }`}
             >
@@ -73,7 +73,7 @@ export default function Today() {
                 >
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-xl border-2 transition-all duration-200 ${
-                      g.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
+                      g.done ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
                     }`}
                   >
                     {g.done && <Check size={14} />}
@@ -91,7 +91,7 @@ export default function Today() {
                 >
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-xl border-2 transition-all duration-200 ${
-                      g.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
+                      g.done ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
                     }`}
                   >
                     {g.done && <Check size={14} />}
@@ -118,7 +118,7 @@ export default function Today() {
               value={habitName}
               onChange={(e) => setHabitName(e.target.value)}
               placeholder="Ex: ler 20 min, treinar..."
-              className="flex-1 rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+              className="flex-1 rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
             />
             <button className="rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-accent/90 transition-colors duration-200">
               <Plus size={18} />
@@ -133,12 +133,12 @@ export default function Today() {
                 <button
                   onClick={() => toggleCheck(h.id, today)}
                   className={`flex flex-1 items-center gap-4 rounded-2xl px-4 py-3 text-left text-sm transition-all duration-200 ${
-                    checked ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" : "hover:bg-hover"
+                    checked ? "bg-sage-50 dark:text-sage-200 dark:bg-sage-950/40 dark:text-emerald-200" : "hover:bg-hover"
                   }`}
                 >
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-xl border-2 transition-all duration-200 ${
-                      checked ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
+                      checked ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
                     }`}
                   >
                     {checked && <Check size={14} />}
@@ -162,7 +162,7 @@ export default function Today() {
               value={habitName}
               onChange={(e) => setHabitName(e.target.value)}
               placeholder="Adicionar hábito..."
-              className="flex-1 rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200"
+              className="flex-1 rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
             />
             <button className="rounded-2xl border-2 border-line px-5 py-3 text-sm font-semibold text-soft hover:bg-hover transition-colors duration-200">
               <Plus size={18} />
@@ -183,7 +183,7 @@ export default function Today() {
               onChange={setField("did")}
               rows={4}
               placeholder="Escreva livremente..."
-              className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200 resize-none"
+              className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200 resize-none"
             />
           </div>
           <div>
@@ -193,7 +193,7 @@ export default function Today() {
               onChange={setField("note")}
               rows={3}
               placeholder="Lembretes, ideias, o que preciso fazer..."
-              className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:border-accent transition-colors duration-200 resize-none"
+              className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200 resize-none"
             />
           </div>
         </div>

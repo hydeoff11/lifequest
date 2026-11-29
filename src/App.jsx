@@ -52,7 +52,7 @@ function Shell() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-5 pb-28">
       <header className="flex items-center justify-between py-7">
-        <h1 className="text-3xl font-bold tracking-tight text-ink">LifeQuest</h1>
+        <h1 className="font-journal text-3xl font-semibold tracking-tight text-ink">LifeQuest</h1>
         <div className="flex items-center gap-3">
           {user && (
             <button

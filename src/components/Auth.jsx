@@ -70,12 +70,12 @@ export default function Auth() {
           </div>
 
           {error && <p className="text-xs text-red-600">{error}</p>}
-          {notice && <p className="text-xs text-emerald-600">{notice}</p>}
+          {notice && <p className="text-xs text-sage-400">{notice}</p>}
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-lg bg-ink py-2.5 text-sm font-medium text-app transition hover:opacity-90 disabled:opacity-50"
+            className="w-full rounded-lg bg-accent py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {busy ? "Aguarde..." : mode === "login" ? "Entrar" : "Criar conta"}
           </button>

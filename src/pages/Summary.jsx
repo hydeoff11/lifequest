@@ -50,7 +50,7 @@ export default function Summary() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight text-ink">Resumo da semana</h1>
+        <h1 className="font-journal text-4xl font-semibold tracking-tight text-ink">Resumo da semana</h1>
         <p className="text-base text-soft">
           {week[0].iso.split("-").reverse().join("/")} — {today.split("-").reverse().join("/")}
         </p>
@@ -86,15 +86,15 @@ export default function Summary() {
                 title={`${d.iso} — humor: ${mood || "—"}, hábitos: ${checks}, escrito: ${wrote ? "sim" : "não"}`}
                 className={`flex h-20 flex-1 flex-col items-center justify-center rounded-2xl border-2 text-[10px] transition-all duration-200 ${
                   d.isToday
-                    ? "border-accent text-ink shadow-sm"
+                    ? "bg-accent text-ink shadow-sm"
                     : "border-line text-soft"
                 } ${d.isFuture ? "opacity-40" : ""}`}
               >
                 <span className="font-bold">{d.label}</span>
                 <span className="mt-2 flex gap-1.5">
-                  {intensity >= 1 && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
-                  {intensity >= 3 && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
-                  {intensity >= 5 && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
+                  {intensity >= 1 && <span className="h-2 w-2 rounded-full bg-sage-500" />}
+                  {intensity >= 3 && <span className="h-2 w-2 rounded-full bg-sage-500" />}
+                  {intensity >= 5 && <span className="h-2 w-2 rounded-full bg-sage-500" />}
                 </span>
               </div>
             );
