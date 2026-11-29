@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookHeart, CalendarHeart, ChevronLeft, ChevronRight, Lightbulb, PenLine, Plus, Smile } from "lucide-react";
 import { Card, EmptyState, MoodPicker, PageHeader, inputCls, primaryBtn } from "../components/ui";
 import {
@@ -85,6 +85,7 @@ export default function Diary() {
   const select = (iso) => {
     setSelected(iso);
     setEditing(false);
+    setLocalFields({});
   };
 
   const startToday = () => {
@@ -93,7 +94,22 @@ export default function Diary() {
     setEditing(true);
   };
 
-  const setField = (field) => (e) => upsertEntry(selected, { [field]: e.target.value });
+  const setField = (field) => (e) => {
+    const value = e.target.value;
+    setLocalFields((prev) => ({ ...prev, [field]: value }));
+    if (debounceTimers.current[field]) clearTimeout(debounceTimers.current[field]);
+    debounceTimers.current[field] = setTimeout(() => {
+      upsertEntry(selected, { [field]: value });
+    }, 500);
+  };
+
+  const [localFields, setLocalFields] = useState({});
+  const debounceTimers = useRef({});
+
+  // Sync local fields when entry changes from remote
+  useEffect(() => {
+    setLocalFields({});
+  }, [entry?.id, entry?.did, entry?.note]);
 
   return (
     <div className="space-y-6">
@@ -203,7 +219,7 @@ export default function Diary() {
                 <label htmlFor="diary-did" className="mb-2 block text-sm font-medium text-soft">O que eu fiz</label>
                 <textarea
                   id="diary-did"
-                  value={entry?.did || ""}
+                  value={localFields.did ?? entry?.did ?? ""}
                   onChange={setField("did")}
                   rows={5}
                   placeholder="Querido diário, hoje eu..."
@@ -214,7 +230,7 @@ export default function Diary() {
                 <label htmlFor="diary-note" className="mb-2 block text-sm font-medium text-soft">Anotação</label>
                 <textarea
                   id="diary-note"
-                  value={entry?.note || ""}
+                  value={localFields.note ?? entry?.note ?? ""}
                   onChange={setField("note")}
                   rows={3}
                   placeholder="Lembretes, ideias..."

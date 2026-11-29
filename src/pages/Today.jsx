@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookHeart, CircleCheck, Heart, ListTodo, Plus, Target, Trash2 } from "lucide-react";
 import { Card, CheckBox, EmptyState, MoodPicker, PageHeader, inputCls, primaryBtn } from "../components/ui";
 import { dueLabel, fromISO, monthKey, toISO } from "../lib/journal";
@@ -33,7 +33,24 @@ export default function Today() {
   const monthGoals = state.goals.filter((g) => g.period === "mes" && g.target === monthKey(today));
   const goals = [...todayGoals.map((g) => ({ ...g, tag: "hoje" })), ...monthGoals.map((g) => ({ ...g, tag: "mês" }))];
 
-  const setField = (field) => (e) => upsertEntry(today, { [field]: e.target.value });
+  const setField = (field) => (e) => {
+    const value = e.target.value;
+    // Update local state immediately for responsiveness
+    setLocalFields((prev) => ({ ...prev, [field]: value }));
+    // Debounce store update
+    if (debounceTimers.current[field]) clearTimeout(debounceTimers.current[field]);
+    debounceTimers.current[field] = setTimeout(() => {
+      upsertEntry(today, { [field]: value });
+    }, 500);
+  };
+
+  const [localFields, setLocalFields] = useState({});
+  const debounceTimers = useRef({});
+
+  // Sync local fields when entry changes from remote
+  useEffect(() => {
+    setLocalFields({});
+  }, [entry?.id, entry?.did, entry?.note]);
 
   const submitHabit = (e) => {
     e.preventDefault();
@@ -75,7 +92,7 @@ export default function Today() {
         <label htmlFor="today-note" className="sr-only">Nota sobre o dia</label>
         <textarea
           id="today-note"
-          value={entry?.note || ""}
+          value={localFields.note ?? entry?.note ?? ""}
           onChange={setField("note")}
           rows={3}
           placeholder="Uma nota sobre o seu dia..."
@@ -152,7 +169,7 @@ export default function Today() {
         <label htmlFor="today-did" className="sr-only">O que eu fiz hoje</label>
         <textarea
           id="today-did"
-          value={entry?.did || ""}
+          value={localFields.did ?? entry?.did ?? ""}
           onChange={setField("did")}
           rows={5}
           placeholder="Querido diário, hoje eu..."
