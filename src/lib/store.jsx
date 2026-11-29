@@ -143,9 +143,11 @@ export function StoreProvider({ children }) {
         const localHasData =
           local.habits.length || local.entries.length || local.plans.length || local.goals.length || Object.keys(local.checks).length;
         // primeira vez no Supabase: importa o que estava local
-        setState(remoteEmpty && localHasData ? local : remote);
+        const next = remoteEmpty && localHasData ? local : remote;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        setState(next);
         hydrated.current = true;
-        if (remoteEmpty && localHasData) schedulePush(local);
+        if (remoteEmpty && localHasData) schedulePush(next);
       })
       .catch((err) => {
         console.error("[lifequest] fetchRemote falhou:", err);
@@ -155,6 +157,27 @@ export function StoreProvider({ children }) {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, authReady]);
+
+  // Sync quase-realtime: ao voltar pra aba/janela, puxa os dados do Supabase
+  useEffect(() => {
+    if (!isSupabaseEnabled) return;
+    const pull = () => {
+      if (!userRef.current || !hydrated.current) return;
+      if (document.visibilityState !== "visible") return;
+      fetchRemote(userRef.current.id)
+        .then((remote) => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+          setState(remote);
+        })
+        .catch(() => {});
+    };
+    document.addEventListener("visibilitychange", pull);
+    window.addEventListener("focus", pull);
+    return () => {
+      document.removeEventListener("visibilitychange", pull);
+      window.removeEventListener("focus", pull);
+    };
+  }, []);
 
   // Persiste local sempre; agenda push pro Supabase quando logado
   const schedulePush = (s) => {
