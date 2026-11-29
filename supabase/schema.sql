@@ -60,6 +60,13 @@ create table if not exists goals (
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
+-- Realtime: publica as tabelas pra sync instantâneo entre dispositivos
+alter publication supabase_realtime add table habits;
+alter publication supabase_realtime add table habit_checks;
+alter publication supabase_realtime add table entries;
+alter publication supabase_realtime add table plans;
+alter publication supabase_realtime add table goals;
+
 -- RLS: liga e cria políticas por usuário para cada tabela
 alter table habits enable row level security;
 alter table habit_checks enable row level security;

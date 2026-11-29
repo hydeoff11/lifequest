@@ -179,6 +179,36 @@ export function StoreProvider({ children }) {
     };
   }, []);
 
+  // Realtime: qualquer mudança no banco puxa os dados na hora (debounce 600ms)
+  useEffect(() => {
+    if (!isSupabaseEnabled || !user?.id) return;
+    let timer = null;
+    const pull = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!userRef.current || !hydrated.current) return;
+        fetchRemote(userRef.current.id)
+          .then((remote) => {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+            setState(remote);
+          })
+          .catch(() => {});
+      }, 600);
+    };
+    const channel = supabase
+      .channel("lifequest-sync")
+      .on("postgres_changes", { event: "*", schema: "public", table: "habits" }, pull)
+      .on("postgres_changes", { event: "*", schema: "public", table: "habit_checks" }, pull)
+      .on("postgres_changes", { event: "*", schema: "public", table: "entries" }, pull)
+      .on("postgres_changes", { event: "*", schema: "public", table: "plans" }, pull)
+      .on("postgres_changes", { event: "*", schema: "public", table: "goals" }, pull)
+      .subscribe();
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
+
   // Persiste local sempre; agenda push pro Supabase quando logado
   const schedulePush = (s) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
