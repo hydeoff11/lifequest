@@ -62,7 +62,9 @@ export default function Diary() {
   const [editing, setEditing] = useState(false);
   const [calMonth, setCalMonth] = useState(monthKey(today));
   const entry = entryFor(selected);
-  const hasContent = Boolean(entry && (entry.mood || entry.did || entry.note));
+  const hasContent = Boolean(
+    entry && (entry.mood || entry.did || entry.note || entry.sleepStart || entry.sleepEnd || entry.sleepQuality)
+  );
   const canGoNextMonth = calMonth < monthKey(today);
 
   const tips = useMemo(() => buildTips(state, today), [state, today]);
