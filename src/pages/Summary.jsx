@@ -48,32 +48,32 @@ export default function Summary() {
   ];
 
   return (
-    <div className="space-y-7">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink">Resumo da semana</h1>
-        <p className="text-sm text-soft">
+    <div className="space-y-8">
+      <header className="space-y-2">
+        <h1 className="text-4xl font-bold tracking-tight text-ink">Resumo da semana</h1>
+        <p className="text-base text-soft">
           {week[0].iso.split("-").reverse().join("/")} — {today.split("-").reverse().join("/")}
         </p>
       </header>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
         {cards.map((c) => (
-          <div key={c.label} className="rounded-2xl border border-line bg-card p-5 shadow-sm">
-            <div className="mb-3 flex items-center gap-2 text-soft">
+          <div key={c.label} className="rounded-3xl border-2 border-line bg-card p-6 shadow-sm">
+            <div className="mb-4 flex items-center gap-3 text-soft">
               {c.icon}
-              <span className="text-[11px] font-medium uppercase tracking-wide">{c.label}</span>
+              <span className="text-xs font-bold uppercase tracking-wide">{c.label}</span>
             </div>
-            <p className="text-2xl font-semibold text-ink">{c.value}</p>
-            <p className="mt-1 text-xs text-soft">{c.sub}</p>
+            <p className="text-3xl font-bold text-ink">{c.value}</p>
+            <p className="mt-2 text-sm text-soft">{c.sub}</p>
           </div>
         ))}
       </div>
 
-      <section className="rounded-2xl border border-line bg-card p-5 shadow-sm">
-        <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-ink">
-          <Flame size={16} /> Consistência por dia
+      <section className="rounded-3xl border-2 border-line bg-card p-6 shadow-sm">
+        <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold text-ink">
+          <Flame size={18} /> Consistência por dia
         </h2>
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           {week.map((d) => {
             const dayEntries = state.entries.filter((e) => e.date === d.iso);
             const mood = dayEntries.find((e) => e.mood)?.mood;
@@ -84,23 +84,23 @@ export default function Summary() {
               <div
                 key={d.iso}
                 title={`${d.iso} — humor: ${mood || "—"}, hábitos: ${checks}, escrito: ${wrote ? "sim" : "não"}`}
-                className={`flex h-16 flex-1 flex-col items-center justify-center rounded-xl border text-[10px] transition-all ${
+                className={`flex h-20 flex-1 flex-col items-center justify-center rounded-2xl border-2 text-[10px] transition-all duration-200 ${
                   d.isToday
-                    ? "border-ink text-ink shadow-sm"
+                    ? "border-accent text-ink shadow-sm"
                     : "border-line text-soft"
                 } ${d.isFuture ? "opacity-40" : ""}`}
               >
-                <span className="font-medium">{d.label}</span>
-                <span className="mt-1.5 flex gap-1">
-                  {intensity >= 1 && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
-                  {intensity >= 3 && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
-                  {intensity >= 5 && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                <span className="font-bold">{d.label}</span>
+                <span className="mt-2 flex gap-1.5">
+                  {intensity >= 1 && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
+                  {intensity >= 3 && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
+                  {intensity >= 5 && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
                 </span>
               </div>
             );
           })}
         </div>
-        <p className="mt-3 text-[11px] text-soft">
+        <p className="mt-4 text-xs text-soft">
           Cada ponto = intensidade do dia (humor alto, escrita e hábitos marcados).
         </p>
       </section>
