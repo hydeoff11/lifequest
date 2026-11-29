@@ -1,109 +1,127 @@
-import { BarChart3, BookOpen, CheckCircle2, Flame, ListChecks, Target } from "lucide-react";
-import { weeklySummary } from "../lib/coaching";
-import { toISO, weekOf } from "../lib/journal";
-import { MOOD_SCORE, moodById } from "../lib/moods";
+import { BookHeart, CircleCheck, Flame, Smile, Target, TrendingUp } from "lucide-react";
+import { Card, EmptyState, IconTile, PageHeader } from "../components/ui";
+import { shiftISO, toISO } from "../lib/journal";
+import { MOOD_SCORE, moodById, moodByScore } from "../lib/moods";
 import { useStore } from "../lib/store";
 
-const MOOD_ID_BY_SCORE = Object.keys(MOOD_SCORE).sort((a, b) => MOOD_SCORE[a] - MOOD_SCORE[b]);
+const DAYS = 30;
+
+function activityStreak(state, today) {
+  const active = new Set(state.entries.filter((e) => e.mood || e.did || e.note).map((e) => e.date));
+  Object.keys(state.checks).forEach((k) => active.add(k.split("|")[1]));
+  let cursor = active.has(today) ? today : shiftISO(today, -1);
+  let count = 0;
+  while (active.has(cursor)) {
+    count += 1;
+    cursor = shiftISO(cursor, -1);
+  }
+  return count;
+}
+
+function StatCard({ icon, value, label, sub }) {
+  return (
+    <div className="rounded-3xl border border-line bg-card p-5 shadow-sm">
+      <IconTile icon={icon} />
+      <p className="mt-5 font-journal text-3xl font-semibold text-ink">{value}</p>
+      <p className="text-sm text-ink/80">{label}</p>
+      <p className="text-xs text-soft">{sub}</p>
+    </div>
+  );
+}
 
 export default function Summary() {
   const { state } = useStore();
   const today = toISO();
-  const s = weeklySummary(state, today);
-  const week = weekOf(today);
-  const avgMood = s.avgMood !== null ? moodById(MOOD_ID_BY_SCORE[Math.round(s.avgMood) - 1]) : null;
-  const habitPct = s.habitDone.total ? Math.round((s.habitDone.done / s.habitDone.total) * 100) : 0;
+  const days = Array.from({ length: DAYS }, (_, i) => shiftISO(today, i - (DAYS - 1)));
+  const daySet = new Set(days);
 
-  const cards = [
-    {
-      icon: avgMood ? <avgMood.Icon size={18} /> : <BarChart3 size={18} />,
-      label: "Humor médio",
-      value: avgMood ? avgMood.label : "—",
-      sub: s.avgMood !== null ? `${s.avgMood.toFixed(1)}/5 na semana` : "sem registros",
-    },
-    {
-      icon: <ListChecks size={18} />,
-      label: "Hábitos cumpridos",
-      value: `${s.habitDone.done}/${s.habitDone.total}`,
-      sub: `${habitPct}% da meta semanal`,
-    },
-    {
-      icon: <CheckCircle2 size={18} />,
-      label: "Planos concluídos",
-      value: s.plansDone,
-      sub: `${s.plansActive} em andamento`,
-    },
-    {
-      icon: <Target size={18} />,
-      label: "Objetivos batidos",
-      value: s.goalsDone,
-      sub: `${state.goals.length} no total`,
-    },
-    {
-      icon: <BookOpen size={18} />,
-      label: "Dias com escrita",
-      value: s.entriesWithText,
-      sub: `de ${s.daysCount} dias`,
-    },
-  ];
+  const entryByDate = new Map(state.entries.map((e) => [e.date, e]));
+  const moods = days.map((d) => entryByDate.get(d)?.mood || null);
+  const scored = moods.filter(Boolean);
+  const avgScore = scored.length ? scored.reduce((a, m) => a + MOOD_SCORE[m], 0) / scored.length : null;
+  const avgMood = moodByScore(avgScore);
+
+  const checksInRange = Object.keys(state.checks).filter((k) => daySet.has(k.split("|")[1]));
+  const entriesWithText = state.entries.filter((e) => e.did || e.note).length;
+  const goalsDone = state.goals.filter((g) => g.done).length;
+  const streak = activityStreak(state, today);
+
+  const activeHabits = state.habits.filter((h) => h.active);
+  const consistency = activeHabits.map((h) => {
+    const done = checksInRange.filter((k) => k.startsWith(`${h.id}|`)).length;
+    const expected = Math.max(1, Math.round((h.goal / 7) * DAYS));
+    return { h, done, pct: Math.min(100, Math.round((done / expected) * 100)) };
+  });
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="font-journal text-4xl font-semibold tracking-tight text-ink">Resumo da semana</h1>
-        <p className="text-base text-soft">
-          {week[0].iso.split("-").reverse().join("/")} — {today.split("-").reverse().join("/")}
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader title="Resumo" subtitle="Um olhar gentil sobre os últimos 30 dias" />
 
-      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-        {cards.map((c) => (
-          <div key={c.label} className="rounded-3xl border-2 border-line bg-card p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-3 text-soft">
-              {c.icon}
-              <span className="text-xs font-bold uppercase tracking-wide">{c.label}</span>
-            </div>
-            <p className="text-3xl font-bold text-ink">{c.value}</p>
-            <p className="mt-2 text-sm text-soft">{c.sub}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard icon={Flame} value={streak} label={streak === 1 ? "Dia seguido" : "Dias seguidos"} sub="sequência atual" />
+        <StatCard icon={CircleCheck} value={checksInRange.length} label="Hábitos feitos" sub="últimos 30 dias" />
+        <StatCard icon={BookHeart} value={entriesWithText} label="Entradas no diário" sub="desde o início" />
+        <StatCard icon={Target} value={`${goalsDone}/${state.goals.length}`} label="Objetivos" sub="alcançados" />
       </div>
 
-      <section className="rounded-3xl border-2 border-line bg-card p-6 shadow-sm">
-        <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold text-ink">
-          <Flame size={18} /> Consistência por dia
-        </h2>
-        <div className="flex gap-3">
-          {week.map((d) => {
-            const dayEntries = state.entries.filter((e) => e.date === d.iso);
-            const mood = dayEntries.find((e) => e.mood)?.mood;
-            const checks = Object.keys(state.checks).filter((k) => k.endsWith(`|${d.iso}`)).length;
-            const wrote = dayEntries.some((e) => e.did || e.note);
-            const intensity = mood ? MOOD_SCORE[mood] : wrote ? 3 : checks > 0 ? 2 : 0;
-            return (
-              <div
-                key={d.iso}
-                title={`${d.iso} — humor: ${mood || "—"}, hábitos: ${checks}, escrito: ${wrote ? "sim" : "não"}`}
-                className={`flex h-20 flex-1 flex-col items-center justify-center rounded-2xl border-2 text-[10px] transition-all duration-200 ${
-                  d.isToday
-                    ? "bg-accent text-ink shadow-sm"
-                    : "border-line text-soft"
-                } ${d.isFuture ? "opacity-40" : ""}`}
-              >
-                <span className="font-bold">{d.label}</span>
-                <span className="mt-2 flex gap-1.5">
-                  {intensity >= 1 && <span className="h-2 w-2 rounded-full bg-sage-500" />}
-                  {intensity >= 3 && <span className="h-2 w-2 rounded-full bg-sage-500" />}
-                  {intensity >= 5 && <span className="h-2 w-2 rounded-full bg-sage-500" />}
-                </span>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card icon={Smile} title="Humor" subtitle="Seu clima emocional">
+          {avgMood ? (
+            <div className="mb-6 flex items-center gap-4">
+              <span className="h-9 w-9 rounded-full" style={{ backgroundColor: avgMood.color }} aria-hidden="true" />
+              <div>
+                <p className="text-sm text-soft">Humor médio</p>
+                <p className="font-journal text-lg font-semibold text-ink">{avgMood.label}</p>
               </div>
-            );
-          })}
-        </div>
-        <p className="mt-4 text-xs text-soft">
-          Cada ponto = intensidade do dia (humor alto, escrita e hábitos marcados).
-        </p>
-      </section>
+            </div>
+          ) : (
+            <p className="mb-6 text-sm text-soft">Registre seu humor na aba Hoje para ver o gráfico.</p>
+          )}
+          <div className="flex h-28 items-end gap-[3px]" role="img" aria-label="Humor nos últimos 30 dias">
+            {moods.map((m, i) => {
+              const mood = m ? moodById(m) : null;
+              return (
+                <span
+                  key={days[i]}
+                  title={`${days[i].split("-").reverse().join("/")}: ${mood?.label || "sem registro"}`}
+                  className="flex-1 rounded-sm transition-all duration-500"
+                  style={{
+                    height: mood ? `${(MOOD_SCORE[m] / 5) * 100}%` : "6px",
+                    backgroundColor: mood ? mood.color : "var(--hover)",
+                  }}
+                />
+              );
+            })}
+          </div>
+          <div className="mt-2 flex justify-between text-[10px] text-soft/70">
+            <span>30 dias atrás</span>
+            <span>hoje</span>
+          </div>
+        </Card>
+
+        <Card icon={TrendingUp} title="Constância" subtitle="O quanto você aparece">
+          {consistency.length === 0 ? (
+            <EmptyState icon={CircleCheck} title="Nenhum hábito ainda" text="Adicione hábitos para acompanhar sua constância ao longo do tempo." />
+          ) : (
+            <ul className="space-y-4">
+              {consistency.map(({ h, done, pct }) => (
+                <li key={h.id}>
+                  <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                    <span className="truncate text-ink">{h.name}</span>
+                    <span className="shrink-0 text-xs text-soft">{done} dias · {pct}%</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-field">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${pct >= 100 ? "bg-sage" : "bg-accent"}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

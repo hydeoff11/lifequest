@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BarChart3, BookOpen, CalendarDays, Flag, ListChecks, LogOut, Moon, Sun, Target } from "lucide-react";
+import { BookHeart, CalendarDays, LayoutGrid, ListTodo, LogOut, Moon, Sun, Target } from "lucide-react";
 import Auth from "./components/Auth";
 import { StoreProvider, useStore } from "./lib/store";
 import Today from "./pages/Today";
@@ -10,12 +10,12 @@ import Goals from "./pages/Goals";
 import Summary from "./pages/Summary";
 
 const TABS = [
-  { id: "hoje", label: "Hoje", icon: CalendarDays, component: Today },
-  { id: "habitos", label: "Hábitos", icon: ListChecks, component: Habits },
-  { id: "diario", label: "Diário", icon: BookOpen, component: Diary },
-  { id: "planos", label: "Planos", icon: Target, component: Plans },
-  { id: "objetivos", label: "Objetivos", icon: Flag, component: Goals },
-  { id: "resumo", label: "Resumo", icon: BarChart3, component: Summary },
+  { id: "hoje", label: "Hoje", icon: Sun, component: Today },
+  { id: "habitos", label: "Hábitos", icon: CalendarDays, component: Habits },
+  { id: "diario", label: "Diário", icon: BookHeart, component: Diary },
+  { id: "planos", label: "Planos", icon: ListTodo, component: Plans },
+  { id: "objetivos", label: "Objetivos", icon: Target, component: Goals },
+  { id: "resumo", label: "Resumo", icon: LayoutGrid, component: Summary },
 ];
 
 const THEME_KEY = "lifequest:theme";
@@ -23,8 +23,7 @@ const THEME_KEY = "lifequest:theme";
 function useTheme() {
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem(THEME_KEY);
-    if (saved) return saved === "dark";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return saved ? saved === "dark" : true;
   });
 
   useEffect(() => {
@@ -35,11 +34,46 @@ function useTheme() {
   return [dark, () => setDark((d) => !d)];
 }
 
+function Logo() {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-on-accent shadow-md shadow-accent/25">
+        <BookHeart size={20} aria-hidden="true" />
+      </span>
+      <div className="leading-none">
+        <p className="font-journal text-xl font-semibold text-ink">LifeQuest</p>
+        <p className="mt-0.5 text-[11px] text-soft">um diário aconchegante</p>
+      </div>
+    </div>
+  );
+}
+
+function TabButton({ tab, active, onSelect, stacked = false }) {
+  const Icon = tab.icon;
+  return (
+    <button
+      onClick={() => onSelect(tab.id)}
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center justify-center rounded-xl font-medium transition-all duration-200 ${
+        stacked ? "flex-1 flex-col gap-1 px-1 py-2 text-[10px]" : "gap-2 px-3.5 py-2 text-sm"
+      } ${active ? "bg-accent text-on-accent shadow-md shadow-accent/25" : "text-soft hover:bg-hover hover:text-ink"}`}
+    >
+      <Icon size={stacked ? 18 : 16} aria-hidden="true" />
+      {tab.label}
+    </button>
+  );
+}
+
 function Shell() {
   const [tab, setTab] = useState("hoje");
   const [dark, toggleTheme] = useTheme();
   const { user, authReady, supabaseEnabled, logout } = useStore();
   const Page = TABS.find((t) => t.id === tab).component;
+
+  const selectTab = (id) => {
+    setTab(id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Com Supabase configurado: exige login. Sem: modo local livre.
   if (!authReady) {
@@ -49,48 +83,51 @@ function Shell() {
     return <Auth />;
   }
 
+  const iconBtn = "rounded-xl border border-line bg-card p-2.5 text-soft transition-colors duration-200 hover:text-ink hover:bg-hover";
+
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-5 pb-28">
-      <header className="flex items-center justify-between py-7">
-        <h1 className="font-journal text-3xl font-semibold tracking-tight text-ink">LifeQuest</h1>
-        <div className="flex items-center gap-3">
-          {user && (
-            <button
-              onClick={logout}
-              title={user.email}
-              className="rounded-2xl border-2 border-line bg-card p-3 text-soft transition-all duration-200 hover:text-ink hover:border-soft"
-            >
-              <LogOut size={18} />
-            </button>
-          )}
-          <button
-            onClick={toggleTheme}
-            title={dark ? "Tema claro" : "Tema escuro"}
-            className="rounded-2xl border-2 border-line bg-card p-3 text-soft transition-all duration-200 hover:text-ink hover:border-soft"
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-20 border-b border-line/70 bg-app/85 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3">
+          <Logo />
+          <nav
+            aria-label="Seções"
+            className="hidden items-center gap-1 rounded-2xl border border-line bg-card p-1.5 shadow-lg shadow-black/10 lg:flex"
           >
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-          <nav className="flex gap-2 overflow-x-auto rounded-3xl border-2 border-line bg-card p-2 shadow-sm">
-            {TABS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                  tab === id
-                    ? "bg-accent text-white shadow-sm"
-                    : "text-soft hover:bg-hover hover:text-ink"
-                }`}
-              >
-                <Icon size={16} />
-                <span className="hidden sm:inline">{label}</span>
-              </button>
+            {TABS.map((t) => (
+              <TabButton key={t.id} tab={t} active={tab === t.id} onSelect={selectTab} />
             ))}
           </nav>
+          <div className="flex items-center gap-2">
+            {user && (
+              <button onClick={logout} title={`Sair (${user.email})`} aria-label="Sair" className={iconBtn}>
+                <LogOut size={17} />
+              </button>
+            )}
+            <button
+              onClick={toggleTheme}
+              title={dark ? "Tema claro" : "Tema escuro"}
+              aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}
+              className={iconBtn}
+            >
+              {dark ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+          </div>
         </div>
       </header>
-      <main className="flex-1 animate-fade-in">
+
+      <main key={tab} className="mx-auto w-full max-w-4xl flex-1 animate-fade-in px-5 pb-32 pt-10 lg:pb-16">
         <Page />
       </main>
+
+      <nav
+        aria-label="Seções"
+        className="fixed inset-x-3 bottom-3 z-20 flex gap-1 rounded-2xl border border-line bg-card/95 p-1.5 shadow-xl shadow-black/20 backdrop-blur-md lg:hidden"
+      >
+        {TABS.map((t) => (
+          <TabButton key={t.id} tab={t} active={tab === t.id} onSelect={selectTab} stacked />
+        ))}
+      </nav>
     </div>
   );
 }

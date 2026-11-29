@@ -12,6 +12,9 @@
   --color-hover: var(--hover);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-field: var(--field);
+  --color-sage: var(--sage);
   --font-journal: "Fraunces", Georgia, serif;
   --font-body: "Nunito", system-ui, sans-serif;
 }
@@ -19,23 +22,29 @@
 :root {
   --app: #FAF7F2;
   --card: #FFFFFF;
+  --field: #F5EFE7;
   --line: #E8DECF;
   --ink: #1C1816;
   --soft: #8B7355;
-  --hover: #F5EFE7;
+  --hover: #EFE6DA;
   --accent: #D97757;
-  --accent-soft: #FDF2E9;
+  --accent-soft: #FBE9DF;
+  --on-accent: #1C1816;
+  --sage: #8FA67E;
 }
 
 .dark {
   --app: #1C1816;
   --card: #2A2522;
-  --line: #3A322A;
+  --field: #1E1A18;
+  --line: #3A322B;
   --ink: #FAF7F2;
   --soft: #A68B6E;
-  --hover: #3A322A;
+  --hover: #3A302A;
   --accent: #D97757;
-  --accent-soft: #3D2418;
+  --accent-soft: #3A2218;
+  --on-accent: #1C1816;
+  --sage: #A9BB9A;
 }
 
 * {

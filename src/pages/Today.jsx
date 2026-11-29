@@ -1,9 +1,21 @@
 import { useState } from "react";
-import { Check, Flame, NotebookPen, Plus, Target, Trash2 } from "lucide-react";
-import { formatLong, monthKey, toISO } from "../lib/journal";
-import { MOODS, moodById } from "../lib/moods";
+import { BookHeart, CircleCheck, Heart, ListTodo, Plus, Target, Trash2 } from "lucide-react";
+import { Card, CheckBox, EmptyState, MoodPicker, PageHeader, inputCls, primaryBtn } from "../components/ui";
+import { dueLabel, fromISO, monthKey, toISO } from "../lib/journal";
+import { MOODS } from "../lib/moods";
 import { quoteOfTheDay } from "../lib/quotes";
 import { useStore } from "../lib/store";
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Bom dia";
+  if (h < 18) return "Boa tarde";
+  return "Boa noite";
+}
+
+function longDate(iso) {
+  return fromISO(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+}
 
 export default function Today() {
   const { state, toggleCheck, isChecked, upsertEntry, entryFor, addHabit, removeHabit, toggleGoal } = useStore();
@@ -19,6 +31,7 @@ export default function Today() {
     .slice(0, 4);
   const todayGoals = state.goals.filter((g) => g.period === "dia" && g.target === today);
   const monthGoals = state.goals.filter((g) => g.period === "mes" && g.target === monthKey(today));
+  const goals = [...todayGoals.map((g) => ({ ...g, tag: "hoje" })), ...monthGoals.map((g) => ({ ...g, tag: "mês" }))];
 
   const setField = (field) => (e) => upsertEntry(today, { [field]: e.target.value });
 
@@ -29,196 +42,136 @@ export default function Today() {
     setHabitName("");
   };
 
+  const habitForm = (
+    <form onSubmit={submitHabit} className="flex gap-3">
+      <label htmlFor="today-habit" className="sr-only">Novo hábito</label>
+      <input
+        id="today-habit"
+        value={habitName}
+        onChange={(e) => setHabitName(e.target.value)}
+        placeholder={activeHabits.length ? "Adicionar hábito..." : "Ex: ler 20 min, treinar..."}
+        className={inputCls}
+      />
+      <button className={`${primaryBtn} px-4`} aria-label="Adicionar hábito">
+        <Plus size={18} />
+      </button>
+    </form>
+  );
+
   return (
     <div className="space-y-8">
-      <header className="space-y-5">
-        <div>
-          <p className="text-sm font-medium text-soft">{formatLong(today)}</p>
-          <h1 className="mt-2 font-journal text-4xl font-semibold tracking-tight text-ink">Hoje</h1>
-        </div>
-        <div className="rounded-3xl border border-line bg-card px-6 py-5 shadow-sm">
-          <p className="text-base italic text-soft leading-relaxed">“{quoteOfTheDay()}”</p>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={greeting()}
+        title={longDate(today)}
+        subtitle={`${doneCount} de ${activeHabits.length} hábitos feitos até agora.`}
+      />
 
-      <section className="rounded-3xl border border-line bg-card p-6 shadow-sm">
-        <h2 className="mb-5 text-lg font-semibold text-ink">Como foi seu dia?</h2>
-        <div className="flex flex-wrap gap-3">
-          {MOODS.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              onClick={() => upsertEntry(today, { mood: entry?.mood === id ? null : id })}
-              className={`flex items-center gap-2.5 rounded-full border-2 px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                entry?.mood === id
-                  ? "bg-accent bg-accent-soft text-accent shadow-sm"
-                  : "border-line bg-card text-ink hover:border-soft hover:bg-hover"
-              }`}
-            >
-              <Icon size={16} />
-              {label}
-            </button>
-          ))}
-        </div>
-      </section>
+      <p className="border-l-2 border-accent/60 pl-4 font-journal text-base italic leading-relaxed text-soft">
+        {`“${quoteOfTheDay()}”`}
+      </p>
 
-      {(todayGoals.length > 0 || monthGoals.length > 0) && (
-        <section className="rounded-3xl border border-line bg-card p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-ink">Objetivos</h2>
-          <ul className="space-y-3">
-            {todayGoals.map((g) => (
+      <Card icon={Heart} title="Como você está?" subtitle="Um check-in gentil consigo mesmo">
+        <MoodPicker moods={MOODS} value={entry?.mood} onChange={(mood) => upsertEntry(today, { mood })} />
+        <label htmlFor="today-note" className="sr-only">Nota sobre o dia</label>
+        <textarea
+          id="today-note"
+          value={entry?.note || ""}
+          onChange={setField("note")}
+          rows={3}
+          placeholder="Uma nota sobre o seu dia..."
+          className={`${inputCls} mt-5 resize-none`}
+        />
+        <p className="mt-2 text-right text-xs text-soft/70">Salvo automaticamente</p>
+      </Card>
+
+      {goals.length > 0 && (
+        <Card icon={Target} title="Objetivos" subtitle={`${goals.filter((g) => g.done).length} de ${goals.length} alcançados`}>
+          <ul className="space-y-1">
+            {goals.map((g) => (
               <li key={g.id} className="animate-slide-in">
                 <button
                   onClick={() => toggleGoal(g.id)}
-                  className="flex w-full items-center gap-4 rounded-2xl px-4 py-3 text-left text-sm hover:bg-hover transition-colors duration-200"
+                  className="flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left text-sm transition-colors duration-200 hover:bg-hover"
                 >
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-xl border-2 transition-all duration-200 ${
-                      g.done ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
-                    }`}
-                  >
-                    {g.done && <Check size={14} />}
-                  </span>
+                  <CheckBox checked={g.done} />
                   <span className={g.done ? "text-soft line-through" : "text-ink"}>{g.title}</span>
-                  <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-soft">hoje</span>
-                </button>
-              </li>
-            ))}
-            {monthGoals.map((g) => (
-              <li key={g.id} className="animate-slide-in">
-                <button
-                  onClick={() => toggleGoal(g.id)}
-                  className="flex w-full items-center gap-4 rounded-2xl px-4 py-3 text-left text-sm hover:bg-hover transition-colors duration-200"
-                >
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-xl border-2 transition-all duration-200 ${
-                      g.done ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
-                    }`}
-                  >
-                    {g.done && <Check size={14} />}
+                  <span className="ml-auto rounded-full bg-hover px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-soft">
+                    {g.tag}
                   </span>
-                  <span className={g.done ? "text-soft line-through" : "text-ink"}>{g.title}</span>
-                  <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-soft">mês</span>
                 </button>
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
-      <section className="rounded-3xl border border-line bg-card p-6 shadow-sm">
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-ink">Hábitos de hoje</h2>
-          <span className="text-sm font-semibold text-soft">
-            {doneCount}/{activeHabits.length}
-          </span>
-        </div>
-        {activeHabits.length === 0 && (
-          <form onSubmit={submitHabit} className="flex gap-3">
-            <input
-              value={habitName}
-              onChange={(e) => setHabitName(e.target.value)}
-              placeholder="Ex: ler 20 min, treinar..."
-              className="flex-1 rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
-            />
-            <button className="rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-accent/90 transition-colors duration-200">
-              <Plus size={18} />
-            </button>
-          </form>
+      <Card icon={CircleCheck} title="Hábitos de hoje" subtitle={`${doneCount} de ${activeHabits.length} concluídos`}>
+        {activeHabits.length === 0 ? (
+          <EmptyState
+            icon={Plus}
+            title="Nenhum hábito ainda"
+            text="Adicione um hábito abaixo ou na aba Hábitos para começar a acompanhar seus rituais diários."
+          >
+            {habitForm}
+          </EmptyState>
+        ) : (
+          <>
+            <ul className="space-y-1">
+              {activeHabits.map((h) => {
+                const checked = isChecked(h.id, today);
+                return (
+                  <li key={h.id} className="group flex items-center gap-2 animate-slide-in">
+                    <button
+                      onClick={() => toggleCheck(h.id, today)}
+                      aria-pressed={checked}
+                      className={`flex flex-1 items-center gap-4 rounded-2xl px-3 py-3 text-left text-sm transition-all duration-200 ${
+                        checked ? "bg-sage/10" : "hover:bg-hover"
+                      }`}
+                    >
+                      <CheckBox checked={checked} />
+                      <span className={checked ? "text-soft line-through" : "text-ink"}>{h.name}</span>
+                    </button>
+                    <button
+                      onClick={() => removeHabit(h.id)}
+                      title="Remover hábito"
+                      aria-label={`Remover ${h.name}`}
+                      className="shrink-0 rounded-xl p-2 text-soft/50 transition-colors duration-200 hover:bg-hover hover:text-accent"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-5">{habitForm}</div>
+          </>
         )}
-        <ul className="space-y-3">
-          {activeHabits.map((h) => {
-            const checked = isChecked(h.id, today);
-            return (
-              <li key={h.id} className="flex items-center gap-3 animate-slide-in">
-                <button
-                  onClick={() => toggleCheck(h.id, today)}
-                  className={`flex flex-1 items-center gap-4 rounded-2xl px-4 py-3 text-left text-sm transition-all duration-200 ${
-                    checked ? "bg-sage-50 dark:text-sage-200 dark:bg-sage-950/40 dark:text-emerald-200" : "hover:bg-hover"
-                  }`}
-                >
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-xl border-2 transition-all duration-200 ${
-                      checked ? "border-emerald-600 bg-sage-500 text-white" : "border-line"
-                    }`}
-                  >
-                    {checked && <Check size={14} />}
-                  </span>
-                  <span className={checked ? "text-soft line-through" : "text-ink"}>{h.name}</span>
-                </button>
-                <button
-                  onClick={() => removeHabit(h.id)}
-                  title="Remover hábito"
-                  className="shrink-0 rounded-2xl p-2 text-soft/60 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 transition-colors duration-200"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {activeHabits.length > 0 && (
-          <form onSubmit={submitHabit} className="mt-5 flex gap-3">
-            <input
-              value={habitName}
-              onChange={(e) => setHabitName(e.target.value)}
-              placeholder="Adicionar hábito..."
-              className="flex-1 rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200"
-            />
-            <button className="rounded-2xl border-2 border-line px-5 py-3 text-sm font-semibold text-soft hover:bg-hover transition-colors duration-200">
-              <Plus size={18} />
-            </button>
-          </form>
-        )}
-      </section>
+      </Card>
 
-      <section className="rounded-3xl border border-line bg-card p-6 shadow-sm">
-        <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold text-ink">
-          <NotebookPen size={18} /> Diário de hoje
-        </h2>
-        <div className="space-y-5">
-          <div>
-            <label className="mb-2 block text-sm font-medium text-soft">O que eu fiz hoje</label>
-            <textarea
-              value={entry?.did || ""}
-              onChange={setField("did")}
-              rows={4}
-              placeholder="Escreva livremente..."
-              className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200 resize-none"
-            />
-          </div>
-          <div>
-            <label className="mb-2 block text-sm font-medium text-soft">Anotação</label>
-            <textarea
-              value={entry?.note || ""}
-              onChange={setField("note")}
-              rows={3}
-              placeholder="Lembretes, ideias, o que preciso fazer..."
-              className="w-full rounded-2xl border-2 border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:bg-accent transition-colors duration-200 resize-none"
-            />
-          </div>
-        </div>
-      </section>
+      <Card icon={BookHeart} title="Diário rápido" subtitle="Algumas palavras para lembrar de hoje">
+        <label htmlFor="today-did" className="sr-only">O que eu fiz hoje</label>
+        <textarea
+          id="today-did"
+          value={entry?.did || ""}
+          onChange={setField("did")}
+          rows={5}
+          placeholder="Querido diário, hoje eu..."
+          className={`${inputCls} resize-none leading-relaxed`}
+        />
+        <p className="mt-2 text-right text-xs text-soft/70">Salvo automaticamente</p>
+      </Card>
 
       {upcomingPlans.length > 0 && (
-        <section className="rounded-3xl border border-line bg-card p-6 shadow-sm">
-          <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold text-ink">
-            <Target size={18} /> Próximos planos
-          </h2>
-          <ul className="space-y-3">
+        <Card icon={ListTodo} title="Próximos planos" subtitle="O que vem pela frente">
+          <ul className="divide-y divide-line">
             {upcomingPlans.map((p) => (
-              <li key={p.id} className="flex items-center justify-between text-sm animate-slide-in">
+              <li key={p.id} className="flex items-center justify-between gap-4 py-3 text-sm animate-slide-in">
                 <span className="text-ink">{p.title}</span>
-                <span className="text-xs text-soft">{p.due || "sem data"}</span>
+                <span className="shrink-0 rounded-full bg-hover px-2.5 py-0.5 text-xs text-soft">{dueLabel(p.due, today)}</span>
               </li>
             ))}
           </ul>
-        </section>
-      )}
-
-      {entry?.mood && (
-        <p className="flex items-center gap-2 text-sm text-soft">
-          <Flame size={14} /> {moodById(entry.mood)?.label} — registrado automaticamente a cada dia.
-        </p>
+        </Card>
       )}
     </div>
   );
