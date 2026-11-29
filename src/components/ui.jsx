@@ -89,26 +89,26 @@ export function TimeInput({ id, value, onChange, className = "" }) {
   };
 
   const selCls =
-    "rounded-xl border border-transparent bg-field px-2 py-2.5 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent/60 text-center appearance-none";
+    "rounded-lg border border-line bg-card px-1.5 py-2 text-sm font-medium text-ink outline-none transition-colors duration-200 focus:border-accent/60 text-center appearance-none cursor-pointer hover:border-soft";
 
   return (
-    <div className={`flex items-center gap-1.5 ${className}`}>
+    <div className={`inline-flex items-center gap-1 ${className}`}>
       <select
         id={id ? `${id}-h` : undefined}
         aria-label="Hora"
         value={hh || ""}
         onChange={(e) => emit(e.target.value, mm || "00")}
-        className={`${selCls} flex-1`}
+        className={`${selCls} w-[4.2rem]`}
       >
         <option value="">--</option>
         {hours.map((h) => <option key={h} value={h}>{h}</option>)}
       </select>
-      <span className="text-soft">:</span>
+      <span className="text-sm font-semibold text-soft">:</span>
       <select
         aria-label="Minuto"
         value={mm || ""}
         onChange={(e) => emit(hh || "00", e.target.value)}
-        className={`${selCls} flex-1`}
+        className={`${selCls} w-[4.2rem]`}
       >
         <option value="">--</option>
         {minutes.map((m) => <option key={m} value={m}>{m}</option>)}
