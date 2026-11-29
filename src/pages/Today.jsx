@@ -136,7 +136,7 @@ export default function Today() {
               </div>
               <p className="shrink-0 text-right text-xs leading-relaxed text-soft/70">
                 {entry?.sleepStart && entry?.sleepEnd && (
-                  <>{entry.sleepStart} → {entry.sleepEnd}<br />
+                  <>{entry.sleepStart} → {entry.sleepEnd}<br /></>
                 )}
                 edite no Diário
               </p>
