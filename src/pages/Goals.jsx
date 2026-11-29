@@ -162,7 +162,7 @@ export default function Goals() {
           <input
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
-            placeholder="Unidade (km, R$)"
+            placeholder="Unidade (km...)"
             className="w-full min-w-0 sm:w-52 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
           />
           <DateInput
