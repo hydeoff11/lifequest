@@ -107,8 +107,8 @@ export default function Diary() {
         }
       />
 
-      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,20rem)_1fr]">
-        <section className="rounded-3xl border border-line bg-card p-5 shadow-sm" aria-label="Calendário">
+      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+        <section className="min-w-0 rounded-3xl border border-line bg-card p-4 shadow-sm sm:p-5" aria-label="Calendário">
           <div className="mb-4 flex items-center justify-between">
             <button
               onClick={() => setCalMonth(shiftMonth(calMonth, -1))}
@@ -136,7 +136,7 @@ export default function Diary() {
             {calDays.map((cell, i) => {
               if (cell.outside)
                 return (
-                  <span key={`o${i}`} className="flex aspect-square items-center justify-center text-sm text-soft/25">
+                  <span key={`o${i}`} className="flex h-10 items-center justify-center text-sm text-soft/25 md:h-auto md:aspect-square">
                     {cell.day}
                   </span>
                 );
@@ -152,7 +152,7 @@ export default function Diary() {
                   disabled={isFuture}
                   aria-label={longDate(cell.iso)}
                   aria-pressed={isSel}
-                  className={`relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm transition-all duration-200 ${
+                  className={`relative flex h-10 flex-col md:h-auto md:aspect-square items-center justify-center rounded-xl text-sm transition-all duration-200 ${
                     isSel
                       ? "bg-accent font-semibold text-on-accent shadow-md shadow-accent/25"
                       : isFuture
@@ -176,8 +176,8 @@ export default function Diary() {
           </div>
         </section>
 
-        <section className="min-h-full rounded-3xl border border-line bg-card p-6 shadow-sm sm:p-7">
-          <h2 className="mb-6 flex items-center gap-2.5 font-journal text-xl font-semibold text-ink">
+        <section className="min-h-full min-w-0 rounded-3xl border border-line bg-card p-5 shadow-sm sm:p-7">
+          <h2 className="mb-6 flex items-center gap-2.5 font-journal text-lg font-semibold text-ink sm:text-xl">
             <CalendarHeart size={20} className="text-accent" aria-hidden="true" />
             {longDate(selected)}
           </h2>
@@ -227,7 +227,7 @@ export default function Diary() {
         </section>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card icon={Smile} title="Resumo do mês" subtitle={monthLabel(calMonth)}>
           {avg === null ? (
             <p className="text-sm text-soft">Sem registros de humor neste mês ainda.</p>

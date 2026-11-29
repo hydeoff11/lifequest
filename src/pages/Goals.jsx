@@ -179,7 +179,7 @@ export default function Goals() {
       <GoalSection title="Objetivos do mês" goals={monthGoals} empty="Nenhum objetivo para este mês." render={GoalRow} />
 
       {otherGoals.length > 0 && (
-        <section className="rounded-3xl border border-line bg-card p-6 shadow-sm">
+        <section className="rounded-3xl border border-line bg-card p-5 shadow-sm sm:p-6">
           <h2 className="mb-4 font-journal text-2xl font-semibold text-ink">Outros períodos</h2>
           <ul className="space-y-3">
             {otherGoals.map((g) => <GoalRow key={g.id} g={g} />)}
@@ -192,7 +192,7 @@ export default function Goals() {
 
 function GoalSection({ title, goals, empty, render: Row }) {
   return (
-    <section className="rounded-3xl border border-line bg-card p-6 shadow-sm">
+    <section className="rounded-3xl border border-line bg-card p-5 shadow-sm sm:p-6">
       <h2 className="mb-4 flex items-center gap-4 font-journal text-2xl font-semibold text-ink">
         <IconTile icon={Target} /> {title}
       </h2>

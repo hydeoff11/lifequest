@@ -108,7 +108,7 @@ export default function Habits() {
             return (
               <li
                 key={h.id}
-                className={`rounded-3xl border border-line bg-card p-6 shadow-sm transition-opacity sm:p-7 ${h.active ? "" : "opacity-50"}`}
+                className={`rounded-3xl border border-line bg-card p-5 shadow-sm transition-opacity sm:p-7 ${h.active ? "" : "opacity-50"}`}
               >
                 <div className="mb-5 flex items-start justify-between gap-4">
                   <div className="space-y-2">
