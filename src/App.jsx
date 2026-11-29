@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { BookOpen, CalendarDays, Flag, ListChecks, Moon, Sun, Target } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, Flag, ListChecks, Moon, Sun, Target } from "lucide-react";
 import { StoreProvider } from "./lib/store";
 import Today from "./pages/Today";
 import Habits from "./pages/Habits";
 import Diary from "./pages/Diary";
 import Plans from "./pages/Plans";
 import Goals from "./pages/Goals";
+import Summary from "./pages/Summary";
 
 const TABS = [
   { id: "hoje", label: "Hoje", icon: CalendarDays, component: Today },
@@ -13,6 +14,7 @@ const TABS = [
   { id: "diario", label: "Diário", icon: BookOpen, component: Diary },
   { id: "planos", label: "Planos", icon: Target, component: Plans },
   { id: "objetivos", label: "Objetivos", icon: Flag, component: Goals },
+  { id: "resumo", label: "Resumo", icon: BarChart3, component: Summary },
 ];
 
 const THEME_KEY = "lifequest:theme";

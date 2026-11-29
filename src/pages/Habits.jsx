@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Flame, Pause, Play, Plus, Trash2 } from "lucide-react";
 import { currentStreak, toISO, weekOf } from "../lib/journal";
-import { useStore } from "../lib/store";
+import { HABIT_CATEGORIES, useStore } from "../lib/store";
 
 export default function Habits() {
-  const { state, addHabit, setHabitGoal, toggleCheck, isChecked, toggleHabitActive, removeHabit } = useStore();
+  const { state, addHabit, setHabitGoal, setHabitCategory, toggleCheck, isChecked, toggleHabitActive, removeHabit } = useStore();
   const today = toISO();
   const week = weekOf(today);
   const weekIsos = new Set(week.map((d) => d.iso));
   const [name, setName] = useState("");
   const [goal, setGoal] = useState(5);
+  const [category, setCategory] = useState("outro");
 
   const habitDates = (habitId) =>
     new Set(
@@ -24,8 +25,9 @@ export default function Habits() {
   const submit = (e) => {
     e.preventDefault();
     if (!name.trim()) return;
-    addHabit(name, goal);
+    addHabit(name, goal, category);
     setName("");
+    setCategory("outro");
   };
 
   return (
@@ -43,6 +45,16 @@ export default function Habits() {
           className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
         />
         <div className="flex gap-2">
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            title="Categoria"
+            className="rounded-lg border border-line bg-card px-2 py-2 text-sm text-ink outline-none"
+          >
+            {HABIT_CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </select>
           <select
             value={goal}
             onChange={(e) => setGoal(Number(e.target.value))}
@@ -85,6 +97,16 @@ export default function Habits() {
                       <Flame size={12} /> {streak}d
                     </span>
                   )}
+                  <select
+                    value={h.category || "outro"}
+                    onChange={(e) => setHabitCategory(h.id, e.target.value)}
+                    title="Categoria"
+                    className="rounded-md border border-line bg-app px-1.5 py-0.5 text-[11px] text-soft outline-none"
+                  >
+                    {HABIT_CATEGORIES.map((c) => (
+                      <option key={c.id} value={c.id}>{c.label}</option>
+                    ))}
+                  </select>
                   <select
                     value={h.goal}
                     onChange={(e) => setHabitGoal(h.id, e.target.value)}

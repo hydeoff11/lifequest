@@ -1,14 +1,20 @@
-import { useState } from "react";
-import { Check, Plus, Target, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, Lightbulb, Plus, Target, Trash2 } from "lucide-react";
+import DateInput from "../components/DateInput";
+import { tipsForGoal } from "../lib/coaching";
 import { monthKey, toISO } from "../lib/journal";
 import { useStore } from "../lib/store";
 
 export default function Goals() {
-  const { state, addGoal, toggleGoal, removeGoal } = useStore();
+  const { state, addGoal, setGoalProgress, toggleGoal, removeGoal } = useStore();
   const today = toISO();
   const thisMonth = monthKey(today);
   const [title, setTitle] = useState("");
-  const [period, setPeriod] = useState("dia");
+  const [period, setPeriod] = useState("mes");
+  const [targetValue, setTargetValue] = useState("");
+  const [unit, setUnit] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [openTips, setOpenTips] = useState(null);
 
   const dayGoals = state.goals.filter((g) => g.period === "dia" && g.target === today);
   const monthGoals = state.goals.filter((g) => g.period === "mes" && g.target === thisMonth);
@@ -19,100 +25,182 @@ export default function Goals() {
   const submit = (e) => {
     e.preventDefault();
     if (!title.trim()) return;
-    addGoal(title, period, period === "dia" ? today : thisMonth);
+    addGoal(title, period, period === "dia" ? today : thisMonth, {
+      targetValue: targetValue || null,
+      unit,
+      deadline: deadline || null,
+    });
     setTitle("");
+    setTargetValue("");
+    setUnit("");
+    setDeadline("");
   };
 
-  const GoalRow = ({ g, label }) => (
-    <li className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-hover">
-      <button
-        onClick={() => toggleGoal(g.id)}
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-          g.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
-        }`}
-      >
-        {g.done && <Check size={12} />}
-      </button>
-      {label && <span className="shrink-0 rounded-full bg-hover px-2 py-0.5 text-[10px] uppercase tracking-wide text-soft">{label}</span>}
-      <span className={`flex-1 text-sm ${g.done ? "text-soft line-through" : "text-ink"}`}>
-        {g.title}
-      </span>
-      <button
-        onClick={() => removeGoal(g.id)}
-        className="rounded-lg p-1.5 text-soft hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
-      >
-        <Trash2 size={14} />
-      </button>
-    </li>
-  );
+  const GoalRow = ({ g }) => {
+    const tips = useMemo(() => tipsForGoal(g, state, today), [g, state, today]);
+    const isOpen = openTips === g.id;
+    const pct = g.targetValue
+      ? Math.min(100, Math.round((g.currentValue / g.targetValue) * 100))
+      : null;
+    const measurable = g.targetValue && !g.done;
+
+    return (
+      <li className="rounded-lg px-2 py-2 hover:bg-hover">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => toggleGoal(g.id)}
+            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+              g.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
+            }`}
+          >
+            {g.done && <Check size={12} />}
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className={`text-sm ${g.done ? "text-soft line-through" : "text-ink"}`}>
+              {g.title}
+            </p>
+            {g.targetValue && (
+              <p className="text-[11px] text-soft">
+                {g.currentValue}/{g.targetValue} {g.unit}
+                {g.deadline && ` · até ${g.deadline.split("-").reverse().join("/")}`}
+              </p>
+            )}
+          </div>
+          {measurable && (
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                onClick={() => setGoalProgress(g.id, g.currentValue - 1)}
+                className="rounded-md border border-line px-1.5 py-0.5 text-xs text-soft hover:bg-card"
+              >
+                −
+              </button>
+              <button
+                onClick={() => setGoalProgress(g.id, g.currentValue + 1)}
+                className="rounded-md border border-line px-1.5 py-0.5 text-xs text-soft hover:bg-card"
+              >
+                +
+              </button>
+            </div>
+          )}
+          <button
+            onClick={() => setOpenTips(isOpen ? null : g.id)}
+            title="Dicas para alcançar"
+            className={`shrink-0 rounded-lg p-1.5 ${isOpen ? "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" : "text-soft hover:bg-hover hover:text-ink"}`}
+          >
+            <Lightbulb size={15} />
+          </button>
+          <button
+            onClick={() => removeGoal(g.id)}
+            className="shrink-0 rounded-lg p-1.5 text-soft hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+          >
+            <Trash2 size={15} />
+          </button>
+        </div>
+
+        {measurable && (
+          <div className="mt-2 flex items-center gap-2 pl-8">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-hover">
+              <div className="h-full rounded-full bg-ink transition-all" style={{ width: `${pct}%` }} />
+            </div>
+            <span className="w-9 text-right text-[11px] text-soft">{pct}%</span>
+          </div>
+        )}
+
+        {isOpen && (
+          <div className="mt-2 ml-8 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/30">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+              Como chegar lá
+            </p>
+            <ul className="space-y-1.5">
+              {tips.map((t, i) => (
+                <li key={i} className="flex gap-2 text-xs text-ink">
+                  <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-amber-500" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </li>
+    );
+  };
 
   return (
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold text-ink">Objetivos</h1>
-        <p className="text-sm text-soft">Metas do dia e do mês.</p>
+        <p className="text-sm text-soft">Metas do dia e do mês — com dicas personalizadas.</p>
       </header>
 
-      <form onSubmit={submit} className="flex gap-2">
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Novo objetivo..."
-          className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
-        />
-        <select
-          value={period}
-          onChange={(e) => setPeriod(e.target.value)}
-          className="rounded-lg border border-line bg-card px-2 py-2 text-sm text-ink outline-none"
-        >
-          <option value="dia">Hoje</option>
-          <option value="mes">Este mês</option>
-        </select>
-        <button className="flex items-center gap-1 rounded-lg bg-ink px-4 py-2 text-sm text-app">
-          <Plus size={15} /> Adicionar
-        </button>
+      <form onSubmit={submit} className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Novo objetivo..."
+            className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+          />
+          <select
+            value={period}
+            onChange={(e) => setPeriod(e.target.value)}
+            className="rounded-lg border border-line bg-card px-2 py-2 text-sm text-ink outline-none"
+          >
+            <option value="dia">Hoje</option>
+            <option value="mes">Este mês</option>
+          </select>
+          <button className="flex items-center gap-1 rounded-lg bg-ink px-4 py-2 text-sm text-app">
+            <Plus size={15} /> Adicionar
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <input
+            value={targetValue}
+            onChange={(e) => setTargetValue(e.target.value.replace(/\D/g, ""))}
+            placeholder="Meta numérica (ex: 1000)"
+            inputMode="numeric"
+            className="w-40 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+          />
+          <input
+            value={unit}
+            onChange={(e) => setUnit(e.target.value)}
+            placeholder="Unidade (R$, km, vezes...)"
+            className="w-44 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+          />
+          <DateInput
+            value={deadline}
+            onChange={setDeadline}
+            className="w-32 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+          />
+          <span className="self-center text-[11px] text-soft">opcional — pra metas mensuráveis</span>
+        </div>
       </form>
 
-      <section className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
-          <Target size={15} /> Objetivos de hoje
-        </h2>
-        {dayGoals.length === 0 ? (
-          <p className="px-2 py-1 text-sm text-soft">Nenhum objetivo para hoje.</p>
-        ) : (
-          <ul className="space-y-1">
-            {dayGoals.map((g) => <GoalRow key={g.id} g={g} />)}
-          </ul>
-        )}
-      </section>
-
-      <section className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
-          <Target size={15} /> Objetivos do mês
-        </h2>
-        {monthGoals.length === 0 ? (
-          <p className="px-2 py-1 text-sm text-soft">Nenhum objetivo para este mês.</p>
-        ) : (
-          <ul className="space-y-1">
-            {monthGoals.map((g) => <GoalRow key={g.id} g={g} />)}
-          </ul>
-        )}
-      </section>
+      <GoalSection title="Objetivos de hoje" goals={dayGoals} empty="Nenhum objetivo para hoje." render={GoalRow} />
+      <GoalSection title="Objetivos do mês" goals={monthGoals} empty="Nenhum objetivo para este mês." render={GoalRow} />
 
       {otherGoals.length > 0 && (
         <section className="rounded-xl border border-line bg-card p-4">
           <h2 className="mb-2 text-sm font-medium text-ink">Outros períodos</h2>
           <ul className="space-y-1">
-            {otherGoals.map((g) => (
-              <GoalRow
-                key={g.id}
-                g={g}
-                label={g.target}
-              />
-            ))}
+            {otherGoals.map((g) => <GoalRow key={g.id} g={g} />)}
           </ul>
         </section>
       )}
     </div>
+  );
+}
+
+function GoalSection({ title, goals, empty, render: Row }) {
+  return (
+    <section className="rounded-xl border border-line bg-card p-4">
+      <h2 className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
+        <Target size={15} /> {title}
+      </h2>
+      {goals.length === 0 ? (
+        <p className="px-2 py-1 text-sm text-soft">{empty}</p>
+      ) : (
+        <ul className="space-y-1">{goals.map((g) => <Row key={g.id} g={g} />)}</ul>
+      )}
+    </section>
   );
 }

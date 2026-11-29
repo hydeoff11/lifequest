@@ -2,12 +2,23 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const STORAGE_KEY = "lifequest:v1";
 
+export const HABIT_CATEGORIES = [
+  { id: "saude", label: "Saúde" },
+  { id: "leitura", label: "Leitura" },
+  { id: "estudos", label: "Estudos" },
+  { id: "trabalho", label: "Trabalho" },
+  { id: "casa", label: "Casa" },
+  { id: "lazer", label: "Lazer" },
+  { id: "financeiro", label: "Financeiro" },
+  { id: "outro", label: "Outro" },
+];
+
 const EMPTY = {
-  habits: [],        // { id, name, active, order, goal } — goal = dias/semana
+  habits: [],        // { id, name, active, order, goal, category }
   checks: {},        // "habitId|YYYY-MM-DD" -> true
   entries: [],       // { id, date, mood, did, note }
-  plans: [],         // { id, title, due, done, note, priority, progress }
-  goals: [],         // { id, title, period: "dia"|"mes", target: "YYYY-MM-DD"|"YYYY-MM", done }
+  plans: [],         // { id, title, due, done, note, priority, progress, subtasks, goalId }
+  goals: [],         // { id, title, period, target, done, targetValue, unit, deadline, currentValue }
 };
 
 function load() {
@@ -16,9 +27,13 @@ function load() {
     if (!raw) return EMPTY;
     const data = { ...EMPTY, ...JSON.parse(raw) };
     // migra dados antigos: garante campos novos
-    data.habits = data.habits.map((h) => ({ goal: 7, ...h }));
-    data.plans = data.plans.map((p) => ({ priority: "media", progress: 0, ...p }));
-    data.goals = data.goals || [];
+    data.habits = data.habits.map((h) => ({ goal: 7, category: "outro", ...h }));
+    data.plans = data.plans.map((p) => ({
+      priority: "media", progress: 0, subtasks: [], goalId: null, ...p,
+    }));
+    data.goals = (data.goals || []).map((g) => ({
+      targetValue: null, unit: "", deadline: null, currentValue: 0, ...g,
+    }));
     return data;
   } catch {
     return EMPTY;
@@ -37,7 +52,7 @@ export function StoreProvider({ children }) {
   const api = useMemo(() => ({
     state,
 
-    addHabit(name, goal = 7) {
+    addHabit(name, goal = 7, category = "outro") {
       setState((s) => ({
         ...s,
         habits: [
@@ -48,6 +63,7 @@ export function StoreProvider({ children }) {
             active: true,
             order: s.habits.length,
             goal: Math.min(7, Math.max(1, Number(goal) || 7)),
+            category: HABIT_CATEGORIES.some((c) => c.id === category) ? category : "outro",
           },
         ],
       }));
@@ -58,6 +74,15 @@ export function StoreProvider({ children }) {
         ...s,
         habits: s.habits.map((h) =>
           h.id === id ? { ...h, goal: Math.min(7, Math.max(1, Number(goal) || 1)) } : h
+        ),
+      }));
+    },
+
+    setHabitCategory(id, category) {
+      setState((s) => ({
+        ...s,
+        habits: s.habits.map((h) =>
+          h.id === id && HABIT_CATEGORIES.some((c) => c.id === category) ? { ...h, category } : h
         ),
       }));
     },
@@ -127,6 +152,8 @@ export function StoreProvider({ children }) {
             note,
             priority: ["baixa", "media", "alta"].includes(priority) ? priority : "media",
             progress: 0,
+            subtasks: [],
+            goalId: null,
           },
         ],
       }));
@@ -152,6 +179,53 @@ export function StoreProvider({ children }) {
       }));
     },
 
+    setPlanGoal(id, goalId) {
+      setState((s) => ({
+        ...s,
+        plans: s.plans.map((p) =>
+          p.id === id ? { ...p, goalId: goalId || null } : p
+        ),
+      }));
+    },
+
+    addSubtask(planId, title) {
+      setState((s) => ({
+        ...s,
+        plans: s.plans.map((p) =>
+          p.id === planId && title.trim()
+            ? { ...p, subtasks: [...p.subtasks, { id: crypto.randomUUID(), title: title.trim(), done: false }] }
+            : p
+        ),
+      }));
+    },
+
+    toggleSubtask(planId, subId) {
+      setState((s) => ({
+        ...s,
+        plans: s.plans.map((p) =>
+          p.id === planId
+            ? {
+                ...p,
+                subtasks: p.subtasks.map((st) =>
+                  st.id === subId ? { ...st, done: !st.done } : st
+                ),
+              }
+            : p
+        ),
+      }));
+    },
+
+    removeSubtask(planId, subId) {
+      setState((s) => ({
+        ...s,
+        plans: s.plans.map((p) =>
+          p.id === planId
+            ? { ...p, subtasks: p.subtasks.filter((st) => st.id !== subId) }
+            : p
+        ),
+      }));
+    },
+
     togglePlan(id) {
       setState((s) => ({
         ...s,
@@ -165,12 +239,22 @@ export function StoreProvider({ children }) {
       setState((s) => ({ ...s, plans: s.plans.filter((p) => p.id !== id) }));
     },
 
-    addGoal(title, period, target) {
+    addGoal(title, period, target, extra = {}) {
       setState((s) => ({
         ...s,
         goals: [
           ...s.goals,
-          { id: crypto.randomUUID(), title: title.trim(), period, target, done: false },
+          {
+            id: crypto.randomUUID(),
+            title: title.trim(),
+            period,
+            target,
+            done: false,
+            targetValue: extra.targetValue ? Number(extra.targetValue) : null,
+            unit: extra.unit || "",
+            deadline: extra.deadline || null,
+            currentValue: Number(extra.currentValue) || 0,
+          },
         ],
       }));
     },
@@ -184,6 +268,15 @@ export function StoreProvider({ children }) {
 
     removeGoal(id) {
       setState((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) }));
+    },
+
+    setGoalProgress(id, currentValue) {
+      setState((s) => ({
+        ...s,
+        goals: s.goals.map((g) =>
+          g.id === id ? { ...g, currentValue: Math.max(0, Number(currentValue) || 0) } : g
+        ),
+      }));
     },
   }), [state]);
 

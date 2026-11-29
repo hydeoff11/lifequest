@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Flame, NotebookPen, Plus, Target } from "lucide-react";
 import { formatLong, monthKey, toISO } from "../lib/journal";
 import { MOODS, moodById } from "../lib/moods";
+import { quoteOfTheDay } from "../lib/quotes";
 import { useStore } from "../lib/store";
 
 export default function Today() {
@@ -33,6 +34,9 @@ export default function Today() {
       <header>
         <p className="text-sm text-soft">{formatLong(today)}</p>
         <h1 className="text-2xl font-semibold text-ink">Hoje</h1>
+        <p className="mt-2 rounded-xl border border-line bg-card px-4 py-3 text-sm italic text-soft">
+          “{quoteOfTheDay()}”
+        </p>
       </header>
 
       <section className="rounded-xl border border-line bg-card p-4">
