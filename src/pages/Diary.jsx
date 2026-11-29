@@ -227,6 +227,7 @@ export default function Diary() {
                     <input
                       id="sleep-start"
                       type="time"
+                      step={60}
                       value={localFields.sleepStart ?? entry?.sleepStart ?? ""}
                       onChange={setField("sleepStart")}
                       className={inputCls}
@@ -237,6 +238,7 @@ export default function Diary() {
                     <input
                       id="sleep-end"
                       type="time"
+                      step={60}
                       value={localFields.sleepEnd ?? entry?.sleepEnd ?? ""}
                       onChange={setField("sleepEnd")}
                       className={inputCls}
