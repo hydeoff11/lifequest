@@ -24,10 +24,11 @@ export function sleepHours(sleepStart, sleepEnd) {
 }
 
 /**
- * Avalia a qualidade do sono baseado em horas + nota manual.
+ * Avalia a qualidade do sono baseado em horas + nota manual + horário de dormir.
+ * Dormir depois das 23h piora a nota; depois da 1h piora mais.
  * Retorna { label, color, score } — score 1-5.
  */
-export function sleepRating(hours, quality) {
+export function sleepRating(hours, quality, sleepStart = null) {
   // Se tem nota manual (1-5), usa ela como base
   const q = quality ? Number(quality) : null;
   let score;
@@ -42,6 +43,15 @@ export function sleepRating(hours, quality) {
     else score = 1;
   } else {
     return null;
+  }
+
+  // Penalidade por dormir tarde (só se não tem nota manual — a nota do usuário manda)
+  if (q === null && sleepStart) {
+    const [h] = sleepStart.split(":").map(Number);
+    if (!Number.isNaN(h)) {
+      if (h >= 23) score = Math.max(1, score - 1);        // depois das 23h
+      else if (h >= 1 && h < 5) score = Math.max(1, score - 2); // madrugada (1h–5h)
+    }
   }
 
   const labels = {
@@ -62,7 +72,7 @@ export function sleepStats(entries) {
   const withSleep = entries.filter((e) => e.sleepStart && e.sleepEnd);
   const hours = withSleep.map((e) => sleepHours(e.sleepStart, e.sleepEnd)).filter((h) => h !== null);
   const ratings = withSleep
-    .map((e) => ({ e, h: sleepHours(e.sleepStart, e.sleepEnd), r: sleepRating(sleepHours(e.sleepStart, e.sleepEnd), e.sleepQuality) }))
+    .map((e) => ({ e, h: sleepHours(e.sleepStart, e.sleepEnd), r: sleepRating(sleepHours(e.sleepStart, e.sleepEnd), e.sleepQuality, e.sleepStart) }))
     .filter((x) => x.h !== null);
 
   if (!ratings.length) {

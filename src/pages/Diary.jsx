@@ -255,7 +255,7 @@ export default function Diary() {
                 </div>
                 {(() => {
                   const h = sleepHours(localFields.sleepStart ?? entry?.sleepStart, localFields.sleepEnd ?? entry?.sleepEnd);
-                  const rating = sleepRating(h, localFields.sleepQuality ?? entry?.sleepQuality);
+                  const rating = sleepRating(h, localFields.sleepQuality ?? entry?.sleepQuality, localFields.sleepStart ?? entry?.sleepStart);
                   if (!h) return null;
                   return (
                     <div className="mt-3 flex items-center justify-between rounded-xl bg-card px-3 py-2 text-sm">

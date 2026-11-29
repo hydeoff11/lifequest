@@ -105,7 +105,7 @@ export default function Today() {
       {/* Sleep summary — read-only, edit in Diary */}
       {(() => {
         const h = sleepHours(entry?.sleepStart, entry?.sleepEnd);
-        const rating = sleepRating(h, entry?.sleepQuality);
+        const rating = sleepRating(h, entry?.sleepQuality, entry?.sleepStart);
         if (!h && !rating) return null;
         return (
           <Card icon={Moon} title="Sono" subtitle="Última noite">
