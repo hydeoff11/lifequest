@@ -26,7 +26,7 @@ export function PageHeader({ eyebrow, title, subtitle, action }) {
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="space-y-1.5">
         {eyebrow && <p className="text-sm font-semibold uppercase tracking-wide text-accent">{eyebrow}</p>}
-        <h1 className="font-journal text-4xl font-semibold text-ink text-balance">{title}</h1>
+        <h1 className="font-journal text-3xl font-semibold text-ink text-balance sm:text-4xl">{title}</h1>
         {subtitle && <p className="text-base text-soft">{subtitle}</p>}
       </div>
       {action}
@@ -36,13 +36,13 @@ export function PageHeader({ eyebrow, title, subtitle, action }) {
 
 export function Card({ icon, title, subtitle, action, children, className = "" }) {
   return (
-    <section className={`rounded-3xl border border-line bg-card p-6 shadow-sm sm:p-7 ${className}`}>
+    <section className={`min-w-0 rounded-3xl border border-line bg-card p-5 shadow-sm sm:p-7 ${className}`}>
       {title && (
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="mb-5 flex items-start justify-between gap-3 sm:mb-6 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             {icon && <IconTile icon={icon} />}
-            <div>
-              <h2 className="font-journal text-2xl font-semibold leading-tight text-ink">{title}</h2>
+            <div className="min-w-0">
+              <h2 className="font-journal text-xl font-semibold leading-tight text-ink sm:text-2xl">{title}</h2>
               {subtitle && <p className="text-sm text-soft">{subtitle}</p>}
             </div>
           </div>
@@ -80,7 +80,7 @@ export function CheckBox({ checked, size = "md" }) {
 
 export function MoodPicker({ moods, value, onChange, compact = false }) {
   return (
-    <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none sm:flex-wrap sm:overflow-visible sm:pb-0" role="radiogroup" aria-label="Humor">
+    <div className="grid grid-cols-5 gap-2 sm:flex sm:flex-wrap sm:gap-3" role="radiogroup" aria-label="Humor">
       {moods.map((m) => {
         const selected = value === m.id;
         return (
@@ -90,8 +90,8 @@ export function MoodPicker({ moods, value, onChange, compact = false }) {
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(selected ? null : m.id)}
-            className={`flex shrink-0 flex-col items-center gap-2 rounded-2xl border text-xs font-medium transition-all duration-200 ${
-              compact ? "min-w-16 px-3 py-3" : "min-w-[4.5rem] px-4 py-4"
+            className={`flex min-w-0 flex-col items-center gap-2 rounded-2xl border px-1 py-3 text-center text-[11px] font-medium leading-tight transition-all duration-200 sm:text-xs ${
+              compact ? "sm:min-w-16 sm:px-3" : "sm:min-w-[4.5rem] sm:px-4 sm:py-4"
             } ${
               selected
                 ? "border-accent bg-accent-soft text-accent shadow-lg shadow-accent/10"

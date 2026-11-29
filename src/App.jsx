@@ -86,9 +86,9 @@ function Shell() {
   const iconBtn = "rounded-xl border border-line bg-card p-2.5 text-soft transition-colors duration-200 hover:text-ink hover:bg-hover";
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <header className="sticky top-0 z-20 border-b border-line/70 bg-app/85 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-5">
           <Logo />
           <nav
             aria-label="Seções"
@@ -116,7 +116,7 @@ function Shell() {
         </div>
       </header>
 
-      <main key={tab} className="mx-auto w-full max-w-4xl flex-1 animate-fade-in px-5 pb-32 pt-10 lg:pb-16">
+      <main key={tab} className="mx-auto w-full max-w-4xl min-w-0 flex-1 animate-fade-in px-4 pb-32 pt-8 sm:px-5 sm:pt-10 lg:pb-16">
         <Page />
       </main>
 
