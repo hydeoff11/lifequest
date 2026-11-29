@@ -269,14 +269,14 @@ export default function Diary() {
                   <div className="flex gap-2">
                     {[1, 2, 3, 4, 5].map((q) => {
                       const current = localFields.sleepQuality ?? entry?.sleepQuality;
-                      const selected = Number(current) === q;
+                      const isSelected = Number(current) === q;
                       return (
                         <button
                           key={q}
                           type="button"
-                          onClick={() => upsertEntry(selected, { sleepQuality: selected ? null : q })}
+                          onClick={() => upsertEntry(selected, { sleepQuality: isSelected ? null : q })}
                           className={`flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-semibold transition-all duration-200 ${
-                            selected
+                            isSelected
                               ? "border-accent bg-accent-soft text-accent"
                               : "border-line bg-card text-soft hover:border-accent/50 hover:text-ink"
                           }`}
