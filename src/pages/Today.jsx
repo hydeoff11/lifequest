@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BookHeart, CircleCheck, Heart, ListTodo, Moon, Plus, Target, Trash2 } from "lucide-react";
+import { BookHeart, CircleCheck, Heart, ListTodo, Moon, Plus, Star, Target, Trash2 } from "lucide-react";
 import { Card, CheckBox, EmptyState, MoodPicker, PageHeader, inputCls, primaryBtn } from "../components/ui";
 import { dueLabel, fromISO, monthKey, toISO } from "../lib/journal";
 import { MOODS } from "../lib/moods";
@@ -117,11 +117,19 @@ export default function Today() {
                 </div>
               )}
               {rating && (
-                <div
-                  className="rounded-2xl px-4 py-3 text-sm font-semibold"
-                  style={{ backgroundColor: `${rating.color}22`, color: rating.color }}
-                >
-                  {rating.label}
+                <div className="flex flex-col items-center gap-1">
+                  <div className="flex gap-0.5">
+                    {[1, 2, 3, 4, 5].map((q) => (
+                      <Star
+                        key={q}
+                        size={16}
+                        fill={rating.score >= q ? rating.color : "none"}
+                        color={rating.score >= q ? rating.color : "var(--line)"}
+                        strokeWidth={1.5}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs font-medium" style={{ color: rating.color }}>{rating.label}</span>
                 </div>
               )}
               <p className="ml-auto text-xs text-soft/70 text-right">

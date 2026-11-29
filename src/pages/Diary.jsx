@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookHeart, CalendarHeart, ChevronLeft, ChevronRight, Lightbulb, Moon, PenLine, Plus, Smile } from "lucide-react";
+import { BookHeart, CalendarHeart, ChevronLeft, ChevronRight, Lightbulb, Moon, PenLine, Plus, Smile, Star } from "lucide-react";
 import { Card, EmptyState, MoodPicker, PageHeader, TimeInput, inputCls, primaryBtn } from "../components/ui";
 import {
   averageMood,
@@ -268,22 +268,26 @@ export default function Diary() {
                 })()}
                 <div className="mt-3">
                   <p className="mb-2 text-xs text-soft">Qualidade do sono</p>
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5">
                     {[1, 2, 3, 4, 5].map((q) => {
                       const current = localFields.sleepQuality ?? entry?.sleepQuality;
                       const isSelected = Number(current) === q;
+                      const isFilled = Number(current) >= q;
                       return (
                         <button
                           key={q}
                           type="button"
-                          onClick={() => upsertEntry(selected, { sleepQuality: isSelected ? null : q })}
-                          className={`flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-semibold transition-all duration-200 ${
-                            isSelected
-                              ? "border-accent bg-accent-soft text-accent"
-                              : "border-line bg-card text-soft hover:border-accent/50 hover:text-ink"
-                          }`}
+                          onClick={() => upsertEntry(selected, { sleepQuality: isSelected && Number(current) === q ? null : q })}
+                          aria-label={`${q} de 5`}
+                          className="rounded-xl p-1.5 transition-transform duration-200 hover:scale-110"
                         >
-                          {q}
+                          <Star
+                            size={26}
+                            className="transition-colors duration-200"
+                            fill={isFilled ? "var(--accent)" : "none"}
+                            color={isFilled ? "var(--accent)" : "var(--line)"}
+                            strokeWidth={1.5}
+                          />
                         </button>
                       );
                     })}
