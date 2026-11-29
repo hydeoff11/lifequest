@@ -76,16 +76,16 @@ export default function Diary() {
   const setField = (field) => (e) => upsertEntry(selected, { [field]: e.target.value });
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-ink">Diário</h1>
+    <div className="space-y-7">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink">Diário</h1>
         <p className="text-sm text-soft">Seu histórico dia a dia.</p>
       </header>
 
       <div className="flex items-center justify-between">
         <button
           onClick={() => setSelected(shiftISO(selected, -1))}
-          className="rounded-lg border border-line bg-card px-3 py-1.5 text-sm text-ink hover:bg-hover"
+          className="rounded-xl border border-line bg-card px-4 py-2 text-sm text-ink hover:bg-hover transition-colors"
         >
           ← Anterior
         </button>
@@ -93,81 +93,81 @@ export default function Diary() {
         <button
           onClick={() => canGoFuture && setSelected(shiftISO(selected, 1))}
           disabled={!canGoFuture}
-          className="rounded-lg border border-line bg-card px-3 py-1.5 text-sm text-ink hover:bg-hover disabled:opacity-40"
+          className="rounded-xl border border-line bg-card px-4 py-2 text-sm text-ink hover:bg-hover disabled:opacity-40 transition-colors"
         >
           Próximo →
         </button>
       </div>
 
-      <section className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-3 text-sm font-medium text-ink">Humor do dia</h2>
-        <div className="flex flex-wrap gap-2">
+      <section className="rounded-2xl border border-line bg-card p-5 shadow-sm">
+        <h2 className="mb-4 text-sm font-semibold text-ink">Humor do dia</h2>
+        <div className="flex flex-wrap gap-3">
           {MOODS.map(({ id, label, Icon }) => (
             <button
               key={id}
               onClick={() => upsertEntry(selected, { mood: entry?.mood === id ? null : id })}
-              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${
+              className={`flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-sm font-medium transition-all ${
                 entry?.mood === id
-                  ? "border-ink bg-ink text-app"
-                  : "border-line bg-card text-ink hover:border-soft"
+                  ? "border-ink bg-ink text-app shadow-sm"
+                  : "border-line bg-card text-ink hover:border-soft hover:bg-hover"
               }`}
             >
-              <Icon size={14} />
+              <Icon size={15} />
               {label}
             </button>
           ))}
         </div>
       </section>
 
-      <section className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink">
-          <NotebookPen size={15} /> Registro
+      <section className="rounded-2xl border border-line bg-card p-5 shadow-sm">
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-ink">
+          <NotebookPen size={16} /> Registro
         </h2>
-        <div className="space-y-3">
+        <div className="space-y-4">
           <textarea
             value={entry?.did || ""}
             onChange={setField("did")}
             rows={4}
             placeholder="O que eu fiz neste dia..."
-            className="w-full rounded-lg border border-line bg-app px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+            className="w-full rounded-xl border border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:border-soft transition-colors resize-none"
           />
           <textarea
             value={entry?.note || ""}
             onChange={setField("note")}
             rows={3}
             placeholder="Anotação..."
-            className="w-full rounded-lg border border-line bg-app px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+            className="w-full rounded-xl border border-line bg-app px-4 py-3 text-sm text-ink outline-none focus:border-soft transition-colors resize-none"
           />
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-line bg-card p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium text-ink">Calendário</h2>
-            <div className="flex items-center gap-1">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="rounded-2xl border border-line bg-card p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-ink">Calendário</h2>
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => setCalMonth(shiftMonth(calMonth, -1))}
-                className="rounded-lg p-1 text-soft hover:bg-hover hover:text-ink"
+                className="rounded-xl p-2 text-soft hover:bg-hover hover:text-ink transition-colors"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={18} />
               </button>
-              <span className="min-w-28 text-center text-xs font-medium text-ink">{monthLabel(calMonth)}</span>
+              <span className="min-w-32 text-center text-xs font-medium text-ink">{monthLabel(calMonth)}</span>
               <button
                 onClick={() => canGoNextMonth && setCalMonth(shiftMonth(calMonth, 1))}
                 disabled={!canGoNextMonth}
-                className="rounded-lg p-1 text-soft hover:bg-hover hover:text-ink disabled:opacity-40"
+                className="rounded-xl p-2 text-soft hover:bg-hover hover:text-ink disabled:opacity-40 transition-colors"
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={18} />
               </button>
             </div>
           </div>
-          <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-medium uppercase text-soft">
+          <div className="mb-2 grid grid-cols-7 gap-1.5 text-center text-[10px] font-medium uppercase text-soft">
             {["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].map((d) => (
               <span key={d}>{d}</span>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7 gap-1.5">
             {calDays.map((iso, i) => {
               if (!iso) return <span key={`e${i}`} />;
               const e = recorded.get(iso);
@@ -179,9 +179,9 @@ export default function Diary() {
                 <button
                   key={iso}
                   onClick={() => setSelected(iso)}
-                  className={`relative flex h-9 flex-col items-center justify-center rounded-lg border text-xs transition ${
+                  className={`relative flex h-10 flex-col items-center justify-center rounded-xl border text-xs transition-all ${
                     isSel
-                      ? "border-ink bg-ink text-app"
+                      ? "border-ink bg-ink text-app shadow-sm"
                       : isTodayCell
                         ? "border-ink/40 text-ink hover:bg-hover"
                         : "border-transparent text-ink hover:bg-hover"
@@ -189,7 +189,7 @@ export default function Diary() {
                   title={formatLong(iso)}
                 >
                   <span>{Number(iso.slice(8))}</span>
-                  <span className="mt-0.5 flex gap-0.5">
+                  <span className="mt-1 flex gap-1">
                     {mood && <span className={`h-1.5 w-1.5 rounded-full ${mood.dot}`} />}
                     {hasText && <span className="h-1.5 w-1.5 rounded-full bg-soft/60" />}
                   </span>
@@ -199,14 +199,14 @@ export default function Diary() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-line bg-card p-4">
-          <h2 className="mb-3 text-sm font-medium text-ink">Resumo do mês</h2>
+        <section className="rounded-2xl border border-line bg-card p-5 shadow-sm">
+          <h2 className="mb-4 text-sm font-semibold text-ink">Resumo do mês</h2>
           {avg === null ? (
             <p className="text-sm text-soft">Sem registros de humor em {monthLabel(calMonth)} ainda.</p>
           ) : (
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                {avgMood && <avgMood.Icon size={28} className="text-ink" />}
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                {avgMood && <avgMood.Icon size={32} className="text-ink" />}
                 <div>
                   <p className="text-lg font-semibold text-ink">{avgMood?.label}</p>
                   <p className="text-xs text-soft">
@@ -214,22 +214,22 @@ export default function Diary() {
                   </p>
                 </div>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-hover">
-                <div className="h-full rounded-full bg-ink" style={{ width: `${(avg / 5) * 100}%` }} />
+              <div className="h-2.5 overflow-hidden rounded-full bg-hover">
+                <div className="h-full rounded-full bg-ink transition-all duration-300" style={{ width: `${(avg / 5) * 100}%` }} />
               </div>
             </div>
           )}
         </section>
       </div>
 
-      <section className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink">
-          <Lightbulb size={15} /> Dicas para você
+      <section className="rounded-2xl border border-line bg-card p-5 shadow-sm">
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-ink">
+          <Lightbulb size={16} /> Dicas para você
         </h2>
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {tips.map((t, i) => (
-            <li key={i} className="flex gap-2 text-sm text-ink">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
+            <li key={i} className="flex gap-3 text-sm text-ink animate-slide-in">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
               {t}
             </li>
           ))}

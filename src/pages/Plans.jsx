@@ -54,49 +54,49 @@ export default function Plans() {
   };
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-ink">Planos</h1>
+    <div className="space-y-7">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink">Planos</h1>
         <p className="text-sm text-soft">Objetivos e compromissos com prazo, prioridade e subtarefas.</p>
       </header>
 
-      <form onSubmit={submit} className="flex flex-col gap-2">
-        <div className="flex flex-col gap-2 sm:flex-row">
+      <form onSubmit={submit} className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row">
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ex: terminar projeto X, viajar..."
-            className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+            className="flex-1 rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-soft transition-colors"
           />
-          <div className="flex gap-2">
+          <div className="flex gap-3">
             <DateInput
               value={due}
               onChange={setDue}
-              className="w-32 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-soft"
+              className="w-36 rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink outline-none focus:border-soft transition-colors"
             />
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
-              className="rounded-lg border border-line bg-card px-2 py-2 text-sm text-ink outline-none"
+              className="rounded-xl border border-line bg-card px-3 py-3 text-sm text-ink outline-none transition-colors"
             >
               <option value="baixa">Baixa</option>
               <option value="media">Média</option>
               <option value="alta">Alta</option>
             </select>
-            <button className="flex items-center gap-1 rounded-lg bg-ink px-4 py-2 text-sm text-app">
-              <Plus size={15} /> Adicionar
+            <button className="flex items-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-medium text-app hover:bg-ink/90 transition-colors">
+              <Plus size={16} /> Adicionar
             </button>
           </div>
         </div>
       </form>
 
       {sorted.length === 0 && (
-        <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-soft">
+        <p className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-soft">
           Nenhum plano ainda.
         </p>
       )}
 
-      <ul className="space-y-2">
+      <ul className="space-y-3">
         {sorted.map((p) => {
           const overdue = p.due && !p.done && p.due < today;
           const isOpen = openId === p.id;
@@ -104,12 +104,12 @@ export default function Plans() {
           return (
             <li
               key={p.id}
-              className={`rounded-xl border border-line bg-card px-4 py-3 ${p.done ? "opacity-50" : ""}`}
+              className={`rounded-2xl border border-line bg-card px-5 py-4 shadow-sm ${p.done ? "opacity-50" : ""}`}
             >
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => togglePlan(p.id)}
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all ${
                     p.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
                   }`}
                   title={p.done ? "Reabrir" : "Concluir"}
@@ -126,14 +126,14 @@ export default function Plans() {
                   </p>
                 </button>
                 {p.goalId && (
-                  <span className="hidden shrink-0 items-center gap-1 rounded-full bg-hover px-2 py-0.5 text-[10px] text-soft sm:flex">
-                    <Link2 size={10} /> {goalTitle(p.goalId)}
+                  <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-hover px-2.5 py-1 text-[10px] text-soft sm:flex">
+                    <Link2 size={11} /> {goalTitle(p.goalId)}
                   </span>
                 )}
                 <select
                   value={p.priority}
                   onChange={(e) => setPlanPriority(p.id, e.target.value)}
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium outline-none ${PRIORITIES[p.priority].cls}`}
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium outline-none transition-colors ${PRIORITIES[p.priority].cls}`}
                 >
                   <option value="baixa">Baixa</option>
                   <option value="media">Média</option>
@@ -144,24 +144,24 @@ export default function Plans() {
                 </span>
                 <button
                   onClick={() => setOpenId(isOpen ? null : p.id)}
-                  className="shrink-0 rounded-lg p-1 text-soft hover:bg-hover hover:text-ink"
+                  className="shrink-0 rounded-xl p-2 text-soft hover:bg-hover hover:text-ink transition-colors"
                   title="Subtarefas"
                 >
-                  <ChevronDown size={15} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown size={16} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
                 </button>
                 <button
                   onClick={() => removePlan(p.id)}
-                  className="shrink-0 rounded-lg p-1.5 text-soft hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                  className="shrink-0 rounded-xl p-2 text-soft hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 transition-colors"
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={16} />
                 </button>
               </div>
 
               {!p.done && (
-                <div className="mt-2 flex items-center gap-2 pl-8">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-hover">
+                <div className="mt-3 flex items-center gap-3 pl-8">
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-hover">
                     <div
-                      className="h-full rounded-full bg-ink transition-all"
+                      className="h-full rounded-full bg-ink transition-all duration-300"
                       style={{ width: `${prog}%` }}
                     />
                   </div>
@@ -174,26 +174,26 @@ export default function Plans() {
                         step="5"
                         value={p.progress}
                         onChange={(e) => setPlanProgress(p.id, e.target.value)}
-                        className="w-24 accent-ink"
+                        className="w-28 accent-ink"
                         title={`${p.progress}%`}
                       />
-                      <span className="w-9 text-right text-[11px] text-soft">{p.progress}%</span>
+                      <span className="w-10 text-right text-[11px] text-soft">{p.progress}%</span>
                     </>
                   )}
                   {p.subtasks.length > 0 && (
-                    <span className="w-9 text-right text-[11px] text-soft">{prog}%</span>
+                    <span className="w-10 text-right text-[11px] text-soft">{prog}%</span>
                   )}
                 </div>
               )}
 
               {isOpen && !p.done && (
-                <div className="mt-3 space-y-2 border-t border-line pl-8 pt-3">
+                <div className="mt-4 space-y-3 border-t border-line pl-8 pt-4">
                   <div className="flex items-center gap-2">
-                    <Link2 size={13} className="shrink-0 text-soft" />
+                    <Link2 size={14} className="shrink-0 text-soft" />
                     <select
                       value={p.goalId || ""}
                       onChange={(e) => setPlanGoal(p.id, e.target.value)}
-                      className="rounded-md border border-line bg-app px-2 py-1 text-xs text-ink outline-none"
+                      className="rounded-lg border border-line bg-app px-3 py-2 text-xs text-ink outline-none transition-colors"
                     >
                       <option value="">Sem objetivo vinculado</option>
                       {goals.map((g) => (
@@ -203,12 +203,12 @@ export default function Plans() {
                   </div>
 
                   {p.subtasks.length > 0 && (
-                    <ul className="space-y-1">
+                    <ul className="space-y-2">
                       {p.subtasks.map((st) => (
-                        <li key={st.id} className="flex items-center gap-2 text-sm">
+                        <li key={st.id} className="flex items-center gap-2 text-sm animate-slide-in">
                           <button
                             onClick={() => toggleSubtask(p.id, st.id)}
-                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ${
                               st.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-line"
                             }`}
                           >
@@ -219,7 +219,7 @@ export default function Plans() {
                           </span>
                           <button
                             onClick={() => removeSubtask(p.id, st.id)}
-                            className="rounded p-0.5 text-soft hover:text-red-600"
+                            className="rounded-lg p-1 text-soft hover:text-red-600 transition-colors"
                           >
                             <X size={12} />
                           </button>
@@ -233,9 +233,9 @@ export default function Plans() {
                       value={openId === p.id ? subText : ""}
                       onChange={(e) => setSubText(e.target.value)}
                       placeholder="Adicionar subtarefa..."
-                      className="flex-1 rounded-md border border-line bg-app px-2 py-1.5 text-xs text-ink outline-none focus:border-soft"
+                      className="flex-1 rounded-lg border border-line bg-app px-3 py-2 text-xs text-ink outline-none focus:border-soft transition-colors"
                     />
-                    <button className="rounded-md bg-ink px-2 py-1.5 text-xs text-app">
+                    <button className="rounded-lg bg-ink px-3 py-2 text-xs text-app hover:bg-ink/90 transition-colors">
                       <Plus size={12} />
                     </button>
                   </form>

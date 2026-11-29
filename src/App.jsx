@@ -51,42 +51,44 @@ function Shell() {
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 pb-24">
-      <header className="flex items-center justify-between py-5">
-        <h1 className="text-xl font-bold tracking-tight text-ink">LifeQuest</h1>
-        <div className="flex items-center gap-2">
+      <header className="flex items-center justify-between py-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">LifeQuest</h1>
+        <div className="flex items-center gap-3">
           {user && (
             <button
               onClick={logout}
               title={user.email}
-              className="rounded-full border border-line bg-card p-2 text-soft transition hover:text-ink"
+              className="rounded-full border border-line bg-card p-2.5 text-soft transition-all hover:text-ink hover:border-soft"
             >
-              <LogOut size={15} />
+              <LogOut size={16} />
             </button>
           )}
           <button
             onClick={toggleTheme}
             title={dark ? "Tema claro" : "Tema escuro"}
-            className="rounded-full border border-line bg-card p-2 text-soft transition hover:text-ink"
+            className="rounded-full border border-line bg-card p-2.5 text-soft transition-all hover:text-ink hover:border-soft"
           >
-            {dark ? <Sun size={15} /> : <Moon size={15} />}
+            {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <nav className="flex gap-1 overflow-x-auto rounded-full border border-line bg-card p-1">
+          <nav className="flex gap-1.5 overflow-x-auto rounded-full border border-line bg-card p-1.5 shadow-sm">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition ${
-                  tab === id ? "bg-ink text-app" : "text-soft hover:bg-hover hover:text-ink"
+                className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                  tab === id
+                    ? "bg-ink text-app shadow-sm"
+                    : "text-soft hover:bg-hover hover:text-ink"
                 }`}
               >
-                <Icon size={14} />
+                <Icon size={15} />
                 <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
           </nav>
         </div>
       </header>
-      <main className="flex-1">
+      <main className="flex-1 animate-fade-in">
         <Page />
       </main>
     </div>
