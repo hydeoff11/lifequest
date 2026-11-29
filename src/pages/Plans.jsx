@@ -67,22 +67,22 @@ export default function Plans() {
             placeholder="Ex: terminar projeto X, viajar..."
             className="flex-1 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
           />
-          <div className="flex gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex">
             <DateInput
               value={due}
               onChange={setDue}
-              className="w-40 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
+              className="w-full min-w-0 sm:w-40 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
             />
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
-              className="rounded-2xl border border-transparent bg-field px-3 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent/60"
+              className="w-full min-w-0 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent/60 sm:w-auto"
             >
               <option value="baixa">Baixa</option>
               <option value="media">Média</option>
               <option value="alta">Alta</option>
             </select>
-            <button className="flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-sm shadow-accent/20 transition-all duration-200 hover:brightness-110">
+            <button className="col-span-2 flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-sm shadow-accent/20 transition-all duration-200 hover:brightness-110">
               <Plus size={18} /> Adicionar
             </button>
           </div>

@@ -142,7 +142,7 @@ export default function Goals() {
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
-            className="rounded-2xl border border-transparent bg-field px-3 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent/60"
+            className="rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent/60"
           >
             <option value="dia">Hoje</option>
             <option value="mes">Este mês</option>
@@ -151,24 +151,24 @@ export default function Goals() {
             <Plus size={18} /> Adicionar
           </button>
         </div>
-        <div className="flex flex-wrap gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
           <input
             value={targetValue}
             onChange={(e) => setTargetValue(e.target.value.replace(/\D/g, ""))}
-            placeholder="Meta numérica (ex: 1000)"
+            placeholder="Meta (ex: 1000)"
             inputMode="numeric"
-            className="w-48 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
+            className="w-full min-w-0 sm:w-48 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
           />
           <input
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
-            placeholder="Unidade (R$, km, vezes...)"
-            className="w-52 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
+            placeholder="Unidade (km, R$)"
+            className="w-full min-w-0 sm:w-52 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
           />
           <DateInput
             value={deadline}
             onChange={setDeadline}
-            className="w-40 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
+            className="w-full min-w-0 sm:w-40 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
           />
           <span className="self-center text-xs text-soft">opcional — pra metas mensuráveis</span>
         </div>
