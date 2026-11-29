@@ -78,6 +78,45 @@ export function CheckBox({ checked, size = "md" }) {
   );
 }
 
+export function TimeInput({ id, value, onChange, className = "" }) {
+  const [hh, mm] = (value || "").split(":");
+  const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+  const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
+
+  const emit = (h, m) => {
+    if (h === "" && m === "") { onChange(""); return; }
+    onChange(`${h || "00"}:${m || "00"}`);
+  };
+
+  const selCls =
+    "rounded-xl border border-transparent bg-field px-2 py-2.5 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent/60 text-center appearance-none";
+
+  return (
+    <div className={`flex items-center gap-1.5 ${className}`}>
+      <select
+        id={id ? `${id}-h` : undefined}
+        aria-label="Hora"
+        value={hh || ""}
+        onChange={(e) => emit(e.target.value, mm || "00")}
+        className={`${selCls} flex-1`}
+      >
+        <option value="">--</option>
+        {hours.map((h) => <option key={h} value={h}>{h}</option>)}
+      </select>
+      <span className="text-soft">:</span>
+      <select
+        aria-label="Minuto"
+        value={mm || ""}
+        onChange={(e) => emit(hh || "00", e.target.value)}
+        className={`${selCls} flex-1`}
+      >
+        <option value="">--</option>
+        {minutes.map((m) => <option key={m} value={m}>{m}</option>)}
+      </select>
+    </div>
+  );
+}
+
 export function MoodPicker({ moods, value, onChange, compact = false }) {
   return (
     <div className="grid grid-cols-5 gap-2 sm:flex sm:flex-wrap sm:gap-3" role="radiogroup" aria-label="Humor">

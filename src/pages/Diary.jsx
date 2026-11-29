@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookHeart, CalendarHeart, ChevronLeft, ChevronRight, Lightbulb, Moon, PenLine, Plus, Smile } from "lucide-react";
-import { Card, EmptyState, MoodPicker, PageHeader, inputCls, primaryBtn } from "../components/ui";
+import { Card, EmptyState, MoodPicker, PageHeader, TimeInput, inputCls, primaryBtn } from "../components/ui";
 import {
   averageMood,
   daysInMonth,
@@ -224,24 +224,30 @@ export default function Diary() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="sleep-start" className="mb-1.5 block text-xs text-soft">Foi dormir</label>
-                    <input
+                    <TimeInput
                       id="sleep-start"
-                      type="time"
-                      step={60}
                       value={localFields.sleepStart ?? entry?.sleepStart ?? ""}
-                      onChange={setField("sleepStart")}
-                      className={inputCls}
+                      onChange={(v) => {
+                        setLocalFields((prev) => ({ ...prev, sleepStart: v }));
+                        if (debounceTimers.current.sleepStart) clearTimeout(debounceTimers.current.sleepStart);
+                        debounceTimers.current.sleepStart = setTimeout(() => {
+                          upsertEntry(selected, { sleepStart: v });
+                        }, 500);
+                      }}
                     />
                   </div>
                   <div>
                     <label htmlFor="sleep-end" className="mb-1.5 block text-xs text-soft">Acordou</label>
-                    <input
+                    <TimeInput
                       id="sleep-end"
-                      type="time"
-                      step={60}
                       value={localFields.sleepEnd ?? entry?.sleepEnd ?? ""}
-                      onChange={setField("sleepEnd")}
-                      className={inputCls}
+                      onChange={(v) => {
+                        setLocalFields((prev) => ({ ...prev, sleepEnd: v }));
+                        if (debounceTimers.current.sleepEnd) clearTimeout(debounceTimers.current.sleepEnd);
+                        debounceTimers.current.sleepEnd = setTimeout(() => {
+                          upsertEntry(selected, { sleepEnd: v });
+                        }, 500);
+                      }}
                     />
                   </div>
                 </div>
