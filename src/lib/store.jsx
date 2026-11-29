@@ -109,8 +109,16 @@ export function StoreProvider({ children }) {
   const userRef = useRef(user);
   const pushTimer = useRef(null);
   const hydrated = useRef(false);
+  const remoteRef = useRef(null); // JSON do último estado remoto conhecido
 
   userRef.current = user;
+
+  // Aplica estado remoto: cache local + estado + marca de versão
+  const applyRemote = (remote) => {
+    remoteRef.current = JSON.stringify(remote);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+    setState(remote);
+  };
 
   // Auth: sessão + listener
   useEffect(() => {
@@ -143,6 +151,7 @@ export function StoreProvider({ children }) {
         const localHasData =
           local.habits.length || local.entries.length || local.plans.length || local.goals.length || Object.keys(local.checks).length;
         // primeira vez no Supabase: importa o que estava local
+        remoteRef.current = JSON.stringify(remote);
         const next = remoteEmpty && localHasData ? local : remote;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         setState(next);
@@ -165,10 +174,7 @@ export function StoreProvider({ children }) {
       if (!userRef.current || !hydrated.current) return;
       if (document.visibilityState !== "visible") return;
       fetchRemote(userRef.current.id)
-        .then((remote) => {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
-          setState(remote);
-        })
+        .then(applyRemote)
         .catch(() => {});
     };
     document.addEventListener("visibilitychange", pull);
@@ -188,10 +194,7 @@ export function StoreProvider({ children }) {
       timer = setTimeout(() => {
         if (!userRef.current || !hydrated.current) return;
         fetchRemote(userRef.current.id)
-          .then((remote) => {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
-            setState(remote);
-          })
+          .then(applyRemote)
           .catch(() => {});
       }, 600);
     };
@@ -214,10 +217,22 @@ export function StoreProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
     if (!isSupabaseEnabled || !userRef.current || !hydrated.current) return;
     clearTimeout(pushTimer.current);
-    pushTimer.current = setTimeout(() => {
-      syncRemote(userRef.current.id, s).catch((err) => {
+    pushTimer.current = setTimeout(async () => {
+      const uid = userRef.current.id;
+      try {
+        // Se outro dispositivo escreveu desde nosso último pull, adota o remoto
+        // em vez de sobrescrever com estado velho (evita "ressuscitar" dados).
+        const remote = await fetchRemote(uid);
+        if (JSON.stringify(remote) !== remoteRef.current) {
+          applyRemote(remote);
+          console.info("[lifequest] sync: mudança externa detectada, remoto adotado");
+          return;
+        }
+        await syncRemote(uid, s);
+        remoteRef.current = JSON.stringify(await fetchRemote(uid));
+      } catch (err) {
         console.error("[lifequest] syncRemote falhou:", err);
-      });
+      }
     }, 800);
   };
 
