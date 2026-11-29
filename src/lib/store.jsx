@@ -110,6 +110,7 @@ export function StoreProvider({ children }) {
   const pushTimer = useRef(null);
   const hydrated = useRef(false);
   const remoteRef = useRef(null); // JSON do último estado remoto conhecido
+  const syncingRef = useRef(false); // true enquanto este dispositivo está salvando
 
   userRef.current = user;
 
@@ -171,7 +172,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     if (!isSupabaseEnabled) return;
     const pull = () => {
-      if (!userRef.current || !hydrated.current) return;
+      if (!userRef.current || !hydrated.current || syncingRef.current) return;
       if (document.visibilityState !== "visible") return;
       fetchRemote(userRef.current.id)
         .then(applyRemote)
@@ -192,7 +193,7 @@ export function StoreProvider({ children }) {
     const pull = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (!userRef.current || !hydrated.current) return;
+        if (!userRef.current || !hydrated.current || syncingRef.current) return;
         fetchRemote(userRef.current.id)
           .then(applyRemote)
           .catch(() => {});
@@ -228,10 +229,16 @@ export function StoreProvider({ children }) {
           console.info("[lifequest] sync: mudança externa detectada, remoto adotado");
           return;
         }
-        await syncRemote(uid, s);
-        remoteRef.current = JSON.stringify(await fetchRemote(uid));
+        syncingRef.current = true;
+        try {
+          await syncRemote(uid, s);
+          remoteRef.current = JSON.stringify(await fetchRemote(uid));
+        } finally {
+          syncingRef.current = false;
+        }
       } catch (err) {
         console.error("[lifequest] syncRemote falhou:", err);
+        syncingRef.current = false;
       }
     }, 800);
   };
