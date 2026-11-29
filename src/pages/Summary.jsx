@@ -1,7 +1,8 @@
-import { BookHeart, CircleCheck, Flame, Smile, Target, TrendingUp } from "lucide-react";
+import { BookHeart, CircleCheck, Flame, Moon, Smile, Target, TrendingUp } from "lucide-react";
 import { Card, EmptyState, IconTile, PageHeader } from "../components/ui";
 import { shiftISO, toISO } from "../lib/journal";
 import { MOOD_SCORE, moodById, moodByScore } from "../lib/moods";
+import { sleepStats, sleepMoodCorrelation } from "../lib/sleep";
 import { useStore } from "../lib/store";
 
 const DAYS = 30;
@@ -53,6 +54,11 @@ export default function Summary() {
     return { h, done, pct: Math.min(100, Math.round((done / expected) * 100)) };
   });
 
+  // Sleep stats for the period
+  const periodEntries = state.entries.filter((e) => daySet.has(e.date));
+  const sleep = sleepStats(periodEntries);
+  const sleepMood = sleepMoodCorrelation(periodEntries, MOOD_SCORE);
+
   return (
     <div className="space-y-6">
       <PageHeader title="Resumo" subtitle="Um olhar gentil sobre os últimos 30 dias" />
@@ -65,6 +71,47 @@ export default function Summary() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
+        <Card icon={Moon} title="Sono" subtitle="Suas noites registradas">
+          {sleep.nights === 0 ? (
+            <EmptyState icon={Moon} title="Nenhum sono registrado" text="Anote a hora de dormir e acordar no Diário para ver seu padrão de sono." />
+          ) : (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="rounded-2xl bg-field p-4 text-center">
+                  <p className="font-journal text-2xl font-semibold text-ink">{sleep.avgHours}h</p>
+                  <p className="text-xs text-soft">média por noite</p>
+                </div>
+                <div className="rounded-2xl bg-field p-4 text-center">
+                  <p className="font-journal text-2xl font-semibold text-ink">{sleep.avgScore}/5</p>
+                  <p className="text-xs text-soft">qualidade média</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="flex items-center gap-2 text-soft">
+                  <span className="h-2 w-2 rounded-full bg-red-400" />
+                  {sleep.badNights} noite(s) com menos de 6h
+                </div>
+                <div className="flex items-center gap-2 text-soft">
+                  <span className="h-2 w-2 rounded-full bg-sage" />
+                  {sleep.nights} noites registradas
+                </div>
+              </div>
+              {sleep.bestNight && sleep.worstNight && (
+                <div className="space-y-2 text-xs text-soft">
+                  <p>Melhor noite: {sleep.bestNight.hours}h ({sleep.bestNight.date.split("-").reverse().join("/")})</p>
+                  <p>Pior noite: {sleep.worstNight.hours}h ({sleep.worstNight.date.split("-").reverse().join("/")})</p>
+                </div>
+              )}
+              {sleepMood.withSleepAvg !== null && sleepMood.withoutSleepAvg !== null && (
+                <div className="rounded-xl border border-line bg-field/50 p-3 text-xs text-soft">
+                  Humor médio com sono registrado: <span className="font-medium text-ink">{sleepMood.withSleepAvg.toFixed(1)}/5</span>
+                  {" · "}sem registro: <span className="font-medium text-ink">{sleepMood.withoutSleepAvg.toFixed(1)}/5</span>
+                </div>
+              )}
+            </div>
+          )}
+        </Card>
+
         <Card icon={Smile} title="Humor" subtitle="Seu clima emocional">
           {avgMood ? (
             <div className="mb-6 flex items-center gap-4">

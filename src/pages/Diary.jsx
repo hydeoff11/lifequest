@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookHeart, CalendarHeart, ChevronLeft, ChevronRight, Lightbulb, PenLine, Plus, Smile } from "lucide-react";
+import { BookHeart, CalendarHeart, ChevronLeft, ChevronRight, Lightbulb, Moon, PenLine, Plus, Smile } from "lucide-react";
 import { Card, EmptyState, MoodPicker, PageHeader, inputCls, primaryBtn } from "../components/ui";
 import {
   averageMood,
@@ -13,6 +13,7 @@ import {
   weekOf,
 } from "../lib/journal";
 import { MOODS, MOOD_SCORE, moodById, moodByScore } from "../lib/moods";
+import { sleepHours, sleepRating } from "../lib/sleep";
 import { useStore } from "../lib/store";
 
 const WEEKDAY_INITIALS = ["S", "T", "Q", "Q", "S", "S", "D"];
@@ -109,7 +110,7 @@ export default function Diary() {
   // Sync local fields when entry changes from remote
   useEffect(() => {
     setLocalFields({});
-  }, [entry?.id, entry?.did, entry?.note]);
+  }, [entry?.id, entry?.did, entry?.note, entry?.sleepStart, entry?.sleepEnd, entry?.sleepQuality]);
 
   return (
     <div className="space-y-6">
@@ -215,6 +216,71 @@ export default function Diary() {
                   onChange={(mood) => upsertEntry(selected, { mood })}
                 />
               </div>
+
+              <div className="rounded-2xl border border-line bg-field/50 p-4">
+                <p className="mb-3 flex items-center gap-2 text-sm font-medium text-soft">
+                  <Moon size={15} className="text-accent" /> Sono
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="sleep-start" className="mb-1.5 block text-xs text-soft">Foi dormir</label>
+                    <input
+                      id="sleep-start"
+                      type="time"
+                      value={localFields.sleepStart ?? entry?.sleepStart ?? ""}
+                      onChange={setField("sleepStart")}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="sleep-end" className="mb-1.5 block text-xs text-soft">Acordou</label>
+                    <input
+                      id="sleep-end"
+                      type="time"
+                      value={localFields.sleepEnd ?? entry?.sleepEnd ?? ""}
+                      onChange={setField("sleepEnd")}
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+                {(() => {
+                  const h = sleepHours(localFields.sleepStart ?? entry?.sleepStart, localFields.sleepEnd ?? entry?.sleepEnd);
+                  const rating = sleepRating(h, localFields.sleepQuality ?? entry?.sleepQuality);
+                  if (!h) return null;
+                  return (
+                    <div className="mt-3 flex items-center justify-between rounded-xl bg-card px-3 py-2 text-sm">
+                      <span className="text-soft">{h}h dormidas</span>
+                      {rating && (
+                        <span className="font-medium" style={{ color: rating.color }}>{rating.label}</span>
+                      )}
+                    </div>
+                  );
+                })()}
+                <div className="mt-3">
+                  <p className="mb-2 text-xs text-soft">Qualidade do sono</p>
+                  <div className="flex gap-2">
+                    {[1, 2, 3, 4, 5].map((q) => {
+                      const current = localFields.sleepQuality ?? entry?.sleepQuality;
+                      const selected = Number(current) === q;
+                      return (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => upsertEntry(selected, { sleepQuality: selected ? null : q })}
+                          className={`flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-semibold transition-all duration-200 ${
+                            selected
+                              ? "border-accent bg-accent-soft text-accent"
+                              : "border-line bg-card text-soft hover:border-accent/50 hover:text-ink"
+                          }`}
+                        >
+                          {q}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label htmlFor="diary-did" className="mb-2 block text-sm font-medium text-soft">O que eu fiz</label>
                 <textarea

@@ -26,6 +26,9 @@ create table if not exists entries (
   mood text,
   did text,
   note text,
+  sleep_start text,
+  sleep_end text,
+  sleep_quality int,
   unique (user_id, "date")
 );
 

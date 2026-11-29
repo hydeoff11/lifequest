@@ -60,7 +60,10 @@ async function fetchRemote(uid) {
       id: h.id, name: h.name, active: h.active, order: h.order, goal: h.goal, category: h.category,
     })),
     checks: checkMap,
-    entries: entries.data.map((e) => ({ id: e.id, date: e.date, mood: e.mood, did: e.did, note: e.note })),
+    entries: entries.data.map((e) => ({
+      id: e.id, date: e.date, mood: e.mood, did: e.did, note: e.note,
+      sleepStart: e.sleep_start || null, sleepEnd: e.sleep_end || null, sleepQuality: e.sleep_quality || null,
+    })),
     plans: plans.data.map((p) => ({
       id: p.id, title: p.title, due: p.due, done: p.done, note: p.note,
       priority: p.priority, progress: p.progress, subtasks: p.subtasks || [], goalId: p.goal_id,
@@ -80,7 +83,10 @@ async function syncRemote(uid, s) {
       const [habit_id, date] = k.split("|");
       return { habit_id, date, user_id: uid };
     })],
-    ["entries", s.entries.map((e) => ({ id: e.id, user_id: uid, date: e.date, mood: e.mood, did: e.did, note: e.note }))],
+    ["entries", s.entries.map((e) => ({
+      id: e.id, user_id: uid, date: e.date, mood: e.mood, did: e.did, note: e.note,
+      sleep_start: e.sleepStart || null, sleep_end: e.sleepEnd || null, sleep_quality: e.sleepQuality || null,
+    }))],
     ["plans", s.plans.map((p) => ({
       id: p.id, user_id: uid, title: p.title, due: p.due, done: p.done, note: p.note,
       priority: p.priority, progress: p.progress, subtasks: p.subtasks, goal_id: p.goalId,
@@ -345,12 +351,16 @@ export function StoreProvider({ children }) {
     upsertEntry(date, patch) {
       update((s) => {
         const idx = s.entries.findIndex((e) => e.date === date);
+        const prev = idx >= 0 ? s.entries[idx] : {};
         const entry = {
-          id: idx >= 0 ? s.entries[idx].id : crypto.randomUUID(),
+          id: prev.id || crypto.randomUUID(),
           date,
-          mood: patch.mood !== undefined ? patch.mood : idx >= 0 ? s.entries[idx].mood : null,
-          did: patch.did ?? (idx >= 0 ? s.entries[idx].did : ""),
-          note: patch.note ?? (idx >= 0 ? s.entries[idx].note : ""),
+          mood: patch.mood !== undefined ? patch.mood : prev.mood ?? null,
+          did: patch.did ?? prev.did ?? "",
+          note: patch.note ?? prev.note ?? "",
+          sleepStart: patch.sleepStart !== undefined ? patch.sleepStart : prev.sleepStart ?? null,
+          sleepEnd: patch.sleepEnd !== undefined ? patch.sleepEnd : prev.sleepEnd ?? null,
+          sleepQuality: patch.sleepQuality !== undefined ? patch.sleepQuality : prev.sleepQuality ?? null,
         };
         const entries = idx >= 0
           ? s.entries.map((e, i) => (i === idx ? entry : e))
