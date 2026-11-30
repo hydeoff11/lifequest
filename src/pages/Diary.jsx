@@ -109,10 +109,10 @@ export default function Diary() {
   const [localFields, setLocalFields] = useState({});
   const debounceTimers = useRef({});
 
-  // Sync local fields when entry changes from remote
+  // Reset local fields only when changing to a different day
   useEffect(() => {
     setLocalFields({});
-  }, [entry?.id, entry?.did, entry?.note, entry?.sleepStart, entry?.sleepEnd, entry?.sleepQuality]);
+  }, [selected]);
 
   return (
     <div className="space-y-6">
