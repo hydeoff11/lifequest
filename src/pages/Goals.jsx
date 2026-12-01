@@ -3,13 +3,15 @@ import { Check, Lightbulb, Plus, Target, Trash2 } from "lucide-react";
 import DateInput from "../components/DateInput";
 import { Card, IconTile, PageHeader } from "../components/ui";
 import { tipsForGoal } from "../lib/coaching";
-import { monthKey, toISO } from "../lib/journal";
+import { monthKey, shiftISO, shiftMonth, toISO } from "../lib/journal";
 import { useStore } from "../lib/store";
 
 export default function Goals() {
   const { state, addGoal, setGoalProgress, toggleGoal, removeGoal } = useStore();
   const today = toISO();
+  const tomorrow = shiftISO(today, 1);
   const thisMonth = monthKey(today);
+  const nextMonth = shiftMonth(thisMonth, 1);
   const [title, setTitle] = useState("");
   const [period, setPeriod] = useState("mes");
   const [targetValue, setTargetValue] = useState("");
@@ -17,19 +19,26 @@ export default function Goals() {
   const [deadline, setDeadline] = useState("");
   const [openTips, setOpenTips] = useState(null);
 
-  const dayGoals = state.goals.filter((g) => g.period === "dia" && g.target === today);
-  const monthGoals = state.goals.filter((g) => g.period === "mes" && g.target === thisMonth);
+  const dayGoals = state.goals.filter((g) => g.target === today);
+  const monthGoals = state.goals.filter((g) => g.target === thisMonth);
   const otherGoals = state.goals.filter(
-    (g) => !(g.period === "dia" && g.target === today) && !(g.period === "mes" && g.target === thisMonth)
+    (g) => g.target !== today && g.target !== thisMonth
   );
 
   const submit = (e) => {
     e.preventDefault();
     if (!title.trim()) return;
-    addGoal(title, period, period === "dia" ? today : thisMonth, {
+    let target;
+    if (period === "hoje") target = today;
+    else if (period === "amanha") target = tomorrow;
+    else if (period === "mes") target = thisMonth;
+    else if (period === "proximo-mes") target = nextMonth;
+    else target = today;
+
+    addGoal(title, "dia", target, {
       targetValue: targetValue || null,
       unit,
-      deadline: deadline || null,
+      deadline: null,
     });
     setTitle("");
     setTargetValue("");
@@ -144,8 +153,10 @@ export default function Goals() {
             onChange={(e) => setPeriod(e.target.value)}
             className="rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent/60"
           >
-            <option value="dia">Hoje</option>
+            <option value="hoje">Hoje</option>
+            <option value="amanha">Amanhã</option>
             <option value="mes">Este mês</option>
+            <option value="proximo-mes">Próximo mês</option>
           </select>
           <button className="flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-sm shadow-accent/20 transition-all duration-200 hover:brightness-110">
             <Plus size={18} /> Adicionar
@@ -164,11 +175,6 @@ export default function Goals() {
             onChange={(e) => setUnit(e.target.value)}
             placeholder="Unidade (km...)"
             className="w-full min-w-0 sm:w-52 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
-          />
-          <DateInput
-            value={deadline}
-            onChange={setDeadline}
-            className="w-full min-w-0 sm:w-40 rounded-2xl border border-transparent bg-field px-4 py-3 text-sm text-ink placeholder:text-soft/60 outline-none transition-colors duration-200 focus:border-accent/60"
           />
           <span className="self-center text-xs text-soft">opcional — pra metas mensuráveis</span>
         </div>
